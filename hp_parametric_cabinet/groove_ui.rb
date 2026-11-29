@@ -101,11 +101,18 @@ module HP
         return unless @dialog && @dialog.visible?
         t = target
         marks, names = target_marks(t)
-        send_ui('load', { templates: store.all, kind: kind, current: current['id'], cuts: Marks::CUTS, hole_cuts: Marks::HOLE_CUTS,
-                          profile_types: Profiles::PROFILE_TYPES, element_types: Profiles::ELEMENT_TYPES, samples: Profiles::SAMPLES,
-                          art: Art.names.to_h { |n| [n, Art.outline(n)] }, direction: GrooveTool.direction,
-                          target: t && { kind: t[:kind], name: t[:name] }, marks: marks, part_names: names, message: message, ok: ok })
+        data = { templates: store.all, kind: kind, current: current['id'], direction: GrooveTool.direction,
+                 target: t && { kind: t[:kind], name: t[:name] }, marks: marks, part_names: names, message: message, ok: ok }
+        # What never changes (cut types, sample outlines — about 50 KB) goes
+        # once per opened box; every later refresh is a few KB.
+        unless @static_sent
+          data.merge!(cuts: Marks::CUTS, hole_cuts: Marks::HOLE_CUTS, profile_types: Profiles::PROFILE_TYPES,
+                      element_types: Profiles::ELEMENT_TYPES, samples: Profiles::SAMPLES, art: Art.names.to_h { |n| [n, Art.outline(n)] })
+          @static_sent = true
+        end
+        send_ui('load', data)
       rescue StandardError => error
+        @static_sent = false
         send_ui('load', { templates: [], kind: kind, current: nil, cuts: Marks::CUTS, hole_cuts: Marks::HOLE_CUTS, target: nil, marks: [],
                           part_names: {}, message: error.message, ok: false })
       end
@@ -172,6 +179,15 @@ module HP
         refresh(error.message, false)
       end
 
+      # Like guard, the message being what the block returns: the box gets one
+      # answer (an error is never followed by "Đã lưu mẫu.").
+      def answer
+        message = yield
+        refresh(message)
+      rescue StandardError => error
+        refresh(error.message, false)
+      end
+
       def show(of = kind)
         self.kind = of
         if @dialog && @dialog.visible?
@@ -182,14 +198,16 @@ module HP
         @dialog = UI::HtmlDialog.new(dialog_title: 'HP Rãnh / Lỗ nhanh — Cài đặt', preferences_key: 'HP_GrooveTemplates', scrollable: true,
                                      resizable: true, width: 1000, height: 700, min_width: 620, min_height: 440, style: UI::HtmlDialog::STYLE_DIALOG)
         @dialog.set_file(File.join(__dir__, 'groove_dialog.html'))
-        @dialog.add_action_callback('ready') { |_c| refresh }
+        @static_sent = false
+        @dialog.add_action_callback('ready') do |_c|
+          @static_sent = false # the page was (re)loaded
+          refresh
+        end
         @dialog.add_action_callback('select') do |_c, id|
-          message = nil
-          guard(nil) do
+          answer do
             self.current_id = id
-            message = use(kind)
+            use(kind)
           end
-          refresh(message) if message
         end
         @dialog.add_action_callback('tab') { |_c, value| guard { self.kind = value } }
         # Hướng rãnh khi vẽ (Rãnh nhanh): Tự động / Ngang / Dọc, also for a tool in use.
@@ -201,25 +219,15 @@ module HP
             tool ? tool.set_direction(GrooveTool.direction, view) : view.invalidate
           end
         end
-        @dialog.add_action_callback('save') do |_c, json|
-          message = 'Đã lưu mẫu.'
-          guard(nil) { message = save_template(JSON.parse(json)) }
-          refresh(message) if message
-        end
+        @dialog.add_action_callback('save') { |_c, json| answer { save_template(JSON.parse(json)) } }
         # "Áp dụng" / "Vẽ" with the values on screen: saved first, then used.
         @dialog.add_action_callback('use_now') do |_c, json|
-          message = nil
-          guard(nil) do
+          answer do
             save_template(JSON.parse(json))
-            message = use(kind)
+            use(kind)
           end
-          refresh(message) if message
         end
-        @dialog.add_action_callback('reset_doors') do |_c|
-          message = nil
-          guard(nil) { message = reset_doors }
-          refresh(message) if message
-        end
+        @dialog.add_action_callback('reset_doors') { |_c| answer { reset_doors } }
         # New template: from the values on screen (or the defaults), with a
         # free name; it becomes the selected one.
         @dialog.add_action_callback('add') do |_c, json|
@@ -235,11 +243,7 @@ module HP
             changed!
           end
         end
-        @dialog.add_action_callback('use_tool') do |_c|
-          message = nil
-          guard(nil) { message = use(kind) }
-          refresh(message) if message
-        end
+        @dialog.add_action_callback('use_tool') { |_c| answer { use(kind) } }
         @dialog.add_action_callback('save_marks') { |_c, json| guard('Đã cập nhật rãnh.') { save_marks(JSON.parse(json)) } }
         @selection = Sketchup.active_model.selection
         @watch = SelectionWatch.new

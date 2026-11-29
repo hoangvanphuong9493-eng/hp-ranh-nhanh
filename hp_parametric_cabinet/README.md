@@ -1,14 +1,29 @@
-# HP Rãnh Nhanh 1.6.5 (SketchUp 2021–2026)
+# HP Rãnh Nhanh 1.6.6 (SketchUp 2021–2026)
 
 Plugin chỉ còn **một chức năng: tạo rãnh nhanh trên tủ OneClick**. Các chức năng dựng khung tủ, chia đợt/vách, tạo cánh, xóa tấm, kho mẫu, bảng thuộc tính tủ HP đã bỏ.
 
 ## Cài đặt
-Window › Extension Manager › gỡ **HP Tủ Tham Số** (bản cũ) › Install Extension › chọn `HP_Ranh_Nhanh_1.6.5.rbz` › khởi động lại SketchUp. Thanh công cụ **HP Rãnh Nhanh** có 1 nút; menu Extensions › HP Rãnh Nhanh.
+Window › Extension Manager › gỡ **HP Tủ Tham Số** (bản cũ) › Install Extension › chọn `HP_Ranh_Nhanh_1.6.6.rbz` › khởi động lại SketchUp. Thanh công cụ **HP Rãnh Nhanh** có 1 nút; menu Extensions › HP Rãnh Nhanh.
 
 ## Lỗ nhanh (1.1.0)
 - Nút **HP: Lỗ nhanh** (biểu tượng lỗ tròn) → hộp Cài đặt mở thẻ **Lỗ nhanh**, giống OneClick *Lỗ tùy biến*: Tên, Số lượng, Khoảng cách tâm, Đường kính, Số dao, Độ sâu cắt, Số lần xuống dao, Kiểu đường cắt (Đường cắt trong / Phay hốc / Khoan). Mẫu có sẵn: D60.
 - Rê lên mặt tấm: tâm lỗ bám **2 cạnh gần nhất**. Bấm = tạo tại chuột; gõ `a;b` rồi Enter = cách cạnh 1 a mm, cạnh 2 b mm (được nhớ cho các lỗ sau, gõ `c` để quay lại theo chuột; gõ `a;` hay `;b` để chỉ cố định một cạnh). Số lượng > 1: các lỗ xếp hàng theo cạnh thứ hai, cách nhau Khoảng cách tâm.
 - Lỗ là đường tròn thật nằm trong tấm, layer riêng "HP + tên mẫu".
+
+## 1.6.6 — Hộp Cài đặt gọn và nhanh tay hơn
+- **Các ô xếp theo nhóm**, việc hay dùng ở trên: Rãnh (Rộng, Sâu, Hướng khi vẽ) · Dao (Tên dao, Đường kính, Kiểu cắt, Số lượt, Tính chi phí) · Chừa đầu rãnh (thu gọn khi đều 0, có dòng tóm tắt) · Soi dây (bật ngay ở tiêu đề, chỉ hiện ô khi bật). Lỗ nhanh: Lỗ / Dao. Ô số có đơn vị **mm**. Tên mẫu và Mặc định cùng một dòng. Rãnh nhanh / Lỗ nhanh vừa một màn hình, ít phải lăn chuột.
+- **Gõ số nhanh hơn:**
+  - **Enter** = lưu và sang ô kế tiếp (không phải bấm chuột từng ô).
+  - **↑ / ↓** tăng / giảm 1 (Shift: 10, Alt: 0,1), tự lưu khi dừng tay.
+  - Gõ **phép tính**: `600/2`, `18+5`, `(700-2*18)/3` → ô hiện kết quả. Dấu phẩy `16,8` như dấu chấm.
+  - **Ctrl+S** lưu ngay.
+- **Danh sách mẫu** có dòng tóm tắt dưới tên (vd `T2 · rộng 5 · sâu 7 · soi dây`, `Ø60 · sâu 17,7`, `Khung + Chéo`) để chọn đúng mẫu ngay. Nhiều mẫu (Cánh biên dạng) có **ô Tìm mẫu**, gõ không dấu được (`kinh vom`), Enter = dùng mẫu đầu tiên, Esc = xoá tìm.
+- **Báo lỗi đúng:** trước đây nhập số ngoài khoảng cho phép (vd Độ sâu 200) thì mẫu **không được lưu nhưng hộp lại báo "✓ Đã lưu"**. Nay báo rõ "Chưa lưu: Độ sâu cắt: ngoài khoảng 0,1–100." và ô đó viền đỏ.
+- **Mượt hơn:** hộp chỉ nhận danh sách hình mẫu / kiểu cắt một lần khi mở (trước đây ~60 KB mỗi lần lưu hay đổi chọn, nay ~11 KB); mỗi thao tác chỉ làm mới một lần (trước đây hai lần). Chọn tủ khác, lưu một ô: form không bị dựng lại, giữ nguyên chỗ đang cuộn, ô đang gõ và các mục đang mở.
+- **Cánh biên dạng:** nút **Thu gọn hết / Mở hết**; thẻ đã thu gọn bấm vào dòng tóm tắt là mở; ô kính / biên dạng mới thêm mở sẵn; "Thông số chung" thành mục gấp gọn. Cỡ cánh xem trước, các thẻ / mục đang mở, ⓘ Hướng dẫn được **nhớ** cho lần mở sau.
+- **Rãnh / lỗ trên tủ đang chọn** thành bảng (Loại · Mẫu · Tấm · Cách cạnh · Rộng · Sâu), mở sẵn; sửa số rồi Enter sang ô kế tiếp.
+- Các ghi chú dài gói vào **ⓘ Hướng dẫn** (bấm để xem).
+- Phần vẽ rãnh / lỗ / cánh, dữ liệu mẫu và liên kết HP Gcode giữ nguyên.
 
 ## 1.6.5 — Explode không còn làm mất / không nhận rãnh
 - **Explode (hoặc xoá) nhóm "HP Rãnh tự do"** (nhóm giữ dữ liệu rãnh): trước đây plugin mất hết dữ liệu, đổi cỡ tủ sau đó thì rãnh biến mất. Nay mỗi nhóm rãnh vẽ trong tấm vẫn giữ đủ thông số của nó, và plugin **tự nhận lại** rãnh ngay sau đó.

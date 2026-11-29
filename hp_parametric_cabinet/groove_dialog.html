@@ -4,54 +4,75 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HP Rãnh / Lỗ / Cánh</title>
 <style>
-:root{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#1f2a33;background:#f3f5f8;--blue:#2563eb;--line:#dde3ea;--red:#d00243}
+:root{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#1f2a33;background:#f3f5f8;--blue:#2563eb;--line:#dde3ea;--red:#d00243;--soft:#f7f9fb;--muted:#6b7783}
 *{box-sizing:border-box}body{margin:0}
 .tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
 .tabs button{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom:none;background:#eef1f5;border-radius:6px 6px 0 0;padding:7px 14px;cursor:pointer;color:#45515c}
 .tabs button.active{background:#fff;color:var(--blue);border-color:var(--blue)}
-.wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;padding:0 10px 10px;height:calc(100vh - 44px)}
-aside,.panel{overflow:auto;min-height:0}
+.wrap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px;padding:0 10px 10px;height:calc(100vh - 44px)}
+aside,.panel{overflow:auto;min-height:0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
 .panel{padding-top:0}
-aside,.panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
-.tools{display:flex;gap:6px;margin-bottom:8px}
+.tools{display:flex;gap:6px;margin-bottom:6px}
 .tools button{font:inherit;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:5px;padding:6px 8px;cursor:pointer}
 .tools .add{background:var(--blue);color:#fff;flex:1;font-weight:600}
-.hint{font-size:11.5px;color:#6b7783;margin:0 0 8px;line-height:1.4}
-.list{display:flex;flex-direction:column;gap:6px}
-.list{gap:4px}.list button{font:inherit;text-align:left;background:#fff;border:1px solid var(--line);border-radius:5px;padding:6px 8px;cursor:pointer;font-weight:600;color:#26313b}
+.hint{font-size:11.5px;color:var(--muted);margin:0 0 6px;line-height:1.4}
+#filter{margin-bottom:6px;height:28px}
+.list{display:flex;flex-direction:column;gap:4px}
+.list button{font:inherit;text-align:left;background:#fff;border:1px solid var(--line);border-radius:5px;padding:5px 8px;cursor:pointer;color:#26313b}
+.list button b{display:block;font-weight:600}
+.list button small{display:block;color:var(--muted);font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list button:hover{border-color:var(--blue)}
-.list button.active{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:#f2f6ff}
+.list button.active{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:#f2f6ff}.list button.active b{color:var(--blue)}
 .list .def{font-weight:400;color:#7a8590;font-size:11px;margin-left:4px}
-#form{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));column-gap:18px;align-items:start}
-#form>*:not(.row),#form>.row.wide{grid-column:1/-1}
-.row{display:grid;grid-template-columns:128px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
-.row>span{text-align:right}
-input[type=text],select{font:inherit;width:100%;height:29px;border:1px solid var(--line);border-radius:5px;padding:4px 8px;background:#fff}
-input.bad{border-color:var(--red);background:#fff4f6}
-input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);margin:0}
-.ends{display:grid;grid-template-columns:repeat(3,auto minmax(0,1fr));gap:6px 8px;align-items:center}.ends span{font-size:12px;color:#45515c}
-.note{font-size:11.5px;color:#6b7783;margin:0 0 8px;line-height:1.4}
-.savebar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:flex-end;background:#fff;padding:8px 0;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.savebar{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;justify-content:flex-end;background:#fff;padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .savebar .saved{margin-right:auto;font-size:12px;color:#177d4b}.savebar .saved.dirty{color:#b26a00}.savebar .saved.error{color:#b02a25}
-.savebar button,.actions button{font:inherit;border:1px solid var(--blue);border-radius:5px;padding:6px 10px;cursor:pointer;background:#fff;color:var(--blue)}
-.savebar .primary,.actions .primary{background:var(--blue);color:#fff;font-weight:600}
-.actions{display:flex;gap:8px;justify-content:flex-end;margin:6px 0 4px}
-table.items{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:12px}
+.savebar button{font:inherit;border:1px solid var(--blue);border-radius:5px;padding:6px 10px;cursor:pointer;background:#fff;color:var(--blue)}
+.savebar .primary{background:var(--blue);color:#fff;font-weight:600}
+/* Name line and sections */
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px}
+.head .row{margin:0}
+.inline{display:flex;gap:6px;align-items:center;font-size:12.5px;color:#45515c;white-space:nowrap;cursor:pointer}
+.sec{border:1px solid var(--line);border-radius:6px;margin:0 0 8px;background:#fff}
+.sec>.sechead,.sec>summary{display:flex;gap:8px;align-items:center;font-weight:600;color:#26313b;padding:6px 10px;background:var(--soft);border-radius:6px 6px 0 0;border-bottom:1px solid var(--line);cursor:default;list-style:none}
+.sec>summary{cursor:pointer}.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:'▸';color:var(--blue);font-size:11px;width:10px}.sec[open]>summary::before{content:'▾'}
+details.sec:not([open])>summary{border-bottom:none;border-radius:6px}
+.sec .sum{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec>.body{padding:8px 10px 2px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:18px}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
+.row>span{text-align:right;color:#38434d}
+.row.wide{grid-column:1/-1}
+input[type=text],select{font:inherit;width:100%;height:29px;border:1px solid var(--line);border-radius:5px;padding:4px 8px;background:#fff}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+input.bad{border-color:var(--red);background:#fff4f6}
+input.flash{background:#eef9f1;transition:background .6s}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.unit{position:relative;display:block}.unit input{padding-right:30px}.unit::after{content:attr(data-unit);position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#98a2ad;font-size:11.5px;pointer-events:none}
+.ends{display:grid;grid-template-columns:repeat(3,auto minmax(0,1fr));gap:6px 8px;align-items:center;margin-bottom:6px}.ends span{font-size:12px;color:#45515c;text-align:right}
+.note{font-size:11.5px;color:var(--muted);margin:0 0 8px;line-height:1.45}
+details.tip{margin:-2px 0 8px}details.tip>summary{cursor:pointer;color:var(--blue);font-size:11.5px;list-style:none}details.tip>summary::-webkit-details-marker{display:none}
+details.tip>div{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:4px;padding:6px 8px;background:var(--soft);border-radius:5px}
+.keys{font-size:11px;color:#98a2ad;margin:4px 0 0}
+/* Custom-groove table */
+.tablewrap{overflow-x:auto;margin:0 0 6px}
+table.items{width:100%;border-collapse:collapse;font-size:12px}
 table.items th{font-weight:600;color:#45515c;text-align:left;padding:3px 3px;border-bottom:1px solid var(--line);white-space:nowrap}
 table.items td{padding:3px}
 table.items input,table.items select{height:28px;padding:2px 5px;min-width:44px}
 table.items td:first-child select{min-width:118px}
 table.items td:nth-child(2) select{min-width:104px}
-table.items button{font:inherit;border:1px solid #e5b4b2;background:#fff;color:#b02a25;border-radius:4px;padding:2px 7px;cursor:pointer}
+table.items button,.mark button{font:inherit;border:1px solid #e5b4b2;background:#fff;color:#b02a25;border-radius:4px;padding:2px 7px;cursor:pointer}
 .itembar{display:flex;gap:6px;margin-bottom:8px}.itembar button,.itembar select{font:inherit;height:30px;border:1px solid var(--blue);border-radius:5px;background:#fff;color:var(--blue);padding:2px 8px;cursor:pointer}
 .itembar select{flex:1;color:#26313b;border-color:var(--line)}
+/* Door style cards */
 .card{border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:0 0 6px;background:#fbfcfd}.card.closed{padding-bottom:6px}.card.closed .cardhead{margin-bottom:0}
-.cardhead .fold{border:none;background:none;color:var(--blue);padding:0 4px;font-size:14px}.cardhead .sum{flex:2;font-size:11.5px;color:#6b7783;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cardhead .fold{border:none;background:none;color:var(--blue);padding:0 4px;font-size:14px}.cardhead .sum{flex:2;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cardhead{display:flex;gap:6px;align-items:center;margin-bottom:6px}.cardhead select{flex:1;height:28px;min-width:0}.cardhead button{font:inherit;border:1px solid #e5b4b2;background:#fff;color:#b02a25;border-radius:4px;padding:2px 8px;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:4px 8px}.grid.machining{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
 .cell{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:#45515c;min-width:0}.cell input,.cell select{height:26px;padding:2px 6px}
 .subhead{font-weight:600;margin:6px 0 3px;color:#45515c;font-size:12px}
-details.more{margin:6px 0 2px}details.more>summary{cursor:pointer;color:#2563eb;font-size:12px;padding:3px 0}details.more[open]>summary{margin-bottom:6px}
+details.more{margin:6px 0 2px}details.more>summary{cursor:pointer;color:var(--blue);font-size:12px;padding:3px 0}details.more[open]>summary{margin-bottom:6px}
 .preview.door{flex-direction:column;align-items:center;margin:0}.preview.door svg{height:300px;max-width:100%}
 .doorwrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:start}.doorside{position:sticky;top:50px}
 @media (max-width:860px){.doorwrap{grid-template-columns:1fr}.doorside{position:static;order:-1}.preview.door svg{height:220px}}
@@ -61,11 +82,17 @@ details.more{margin:6px 0 2px}details.more>summary{cursor:pointer;color:#2563eb;
 .cell .made{font-size:11px;color:#177d4b}
 .checkcell{display:flex;gap:6px;align-items:center;height:28px}
 .preview{display:flex;justify-content:center;background:#f7f8fa;border:1px solid var(--line);border-radius:6px;margin:0 0 10px;padding:6px}
-.preview svg{width:100%;max-width:420px;height:200px}
-details.marks{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}details.marks>summary{font-weight:600;cursor:pointer;margin-bottom:6px}
-.mark{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12px}.mark span{flex:1;min-width:0}.mark input{width:66px;height:28px}
-.mark button{font:inherit;border:1px solid #e5b4b2;background:#fff;color:#b02a25;border-radius:4px;padding:2px 8px;cursor:pointer}
-.mark .missing{color:#b02a25}
+.preview svg{width:100%;max-width:420px;height:150px}
+/* Marks on the selected cabinet */
+details.marks{margin-top:10px;border:1px solid var(--line);border-radius:6px}
+details.marks>summary{font-weight:600;cursor:pointer;padding:6px 10px;background:var(--soft);border-radius:6px;list-style:none}details.marks>summary::-webkit-details-marker{display:none}
+details.marks>summary::before{content:'▸ ';color:var(--blue)}details.marks[open]>summary::before{content:'▾ '}
+#marks{padding:6px 10px}
+table.marks{width:100%;border-collapse:collapse;font-size:12px}
+table.marks th{text-align:left;font-weight:600;color:#45515c;padding:3px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.marks td{padding:3px;vertical-align:middle}
+table.marks .unit{display:inline-block;width:86px}table.marks input{width:100%;height:27px}
+table.marks .missing{color:#b02a25}
 .status{font-size:12px;min-height:18px;color:#45515c;margin-top:6px}.status.error{color:#b02a25}
 .muted{color:#7a8590;font-size:12px}
 </style>
@@ -76,13 +103,15 @@ details.marks{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}d
  <aside>
   <div class="tools"><button class="add" id="add" title="Mẫu mới, chép thông số mẫu đang chọn">＋ Thêm</button><button id="copy" title="Nhân bản">⧉</button><button id="del" title="Xóa mẫu">🗑</button></div>
   <div class="hint" id="pick_hint">Bấm vào một mẫu là dùng ngay.</div>
+  <input type="text" id="filter" placeholder="Tìm mẫu…" style="display:none">
   <div class="list" id="list"></div>
  </aside>
- <div class="panel">
-  <div class="savebar"><span class="saved" id="saved"></span><button class="primary" id="save_btn">💾 Lưu thông số</button><button id="use">Dùng mẫu này</button><button id="reset" title="Bỏ biên dạng, lấp lỗ: cánh trở về như OneClick tạo">↺ Khôi phục cánh</button></div>
+ <div class="panel" id="panel">
+  <div class="savebar"><span class="saved" id="saved"></span><button id="save_btn" title="Mọi thay đổi đã tự lưu; bấm để lưu ngay (Ctrl+S)">💾 Lưu</button><button class="primary" id="use">Dùng mẫu này</button><button id="reset" title="Bỏ biên dạng, lấp lỗ: cánh trở về như OneClick tạo">↺ Khôi phục cánh</button></div>
   <div id="form"></div>
   <div id="status" class="status" role="status"></div>
   <details class="marks" id="marks_box"><summary id="marks_title">Rãnh / lỗ trên tủ đang chọn</summary><div id="marks"></div></details>
+  <div class="keys">Enter: sang ô kế tiếp · ↑/↓: tăng / giảm 1 (Shift: 10, Alt: 0,1) · gõ được phép tính, vd 600/2 hay 18+5 · Ctrl+S: lưu</div>
  </div>
 </div>
 <script>
@@ -91,15 +120,35 @@ const KINDS=[['groove','Rãnh nhanh'],['hole','Lỗ nhanh'],['shape','Rãnh tùy
 const USE={groove:'Vẽ rãnh bằng mẫu này',hole:'Vẽ lỗ bằng mẫu này',shape:'Đặt rãnh tùy chỉnh',door:'Áp dụng cho cánh đang chọn'};
 const PICK={groove:'Bấm vào một mẫu là dùng ngay: rê lên mặt tấm và bấm. Tab: rãnh Ngang / Dọc / Tự động.',hole:'Bấm vào một mẫu là dùng ngay: bấm lên mặt tấm.',shape:'Bấm vào một mẫu là dùng ngay: bấm lên mặt tấm để đặt biên dạng (Tab xoay 90°).',door:'Chọn các cánh trong mô hình, rồi bấm vào một mẫu là áp dụng ngay. Chưa chọn cánh: bấm mẫu rồi bấm vào từng cánh.'};
 let templates=[],current=null,cuts=[],holeCuts=[],marks=[],names={},target=null,focusName=false,kind='groove';
-let profileTypes={},elementTypes={},samples={},art={},dirty=false,grooveDir=null;
+let profileTypes={},elementTypes={},samples={},art={},dirty=false,grooveDir=null,filterText='',formKey='';
 const $=id=>document.getElementById(id);
 const ENDS=[['m_left','Trái'],['m_bottom','Dưới'],['m_front','Trước'],['m_right','Phải'],['m_top','Trên'],['m_back','Sau']];
 const EDGE={'0,false':'trái','0,true':'phải','1,false':'trước','1,true':'sau','2,false':'dưới','2,true':'trên'};
 function call(n,...a){if(window.sketchup)window.sketchup[n](...a);}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
-// Numbers: "16,8" and "16.8" both work.
-function num(v){const s=String(v).trim().replace(',','.');if(s==='')return NaN;const x=Number(s);return isFinite(x)?x:NaN;}
-function selectAll(i){let fresh=false;i.addEventListener('focus',()=>{fresh=true;try{i.select();}catch(e){}});i.addEventListener('mouseup',e=>{if(fresh){e.preventDefault();fresh=false;}});i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur();}});}
+// What the user opened / folded is remembered (per computer).
+const memo={get(k,d){try{const v=localStorage.getItem('hp_ui_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('hp_ui_'+k,JSON.stringify(v));}catch(e){}}};
+// Numbers: "16,8" and "16.8" both work, and a sum: 600/2, 18+5, (700-2*18)/3.
+function num(v){const s=String(v).trim().replace(/,/g,'.');if(s==='')return NaN;
+ if(!/^[0-9+\-*/().\s]+$/.test(s))return NaN;
+ let i=0;const peek=()=>{while(s[i]===' ')i++;return s[i];};
+ const factor=()=>{const c=peek();if(c==='-'){i++;return -factor();}if(c==='+'){i++;return factor();}
+  if(c==='('){i++;const v=expr();if(peek()!==')')throw 0;i++;return v;}
+  const m=/^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return Number(m[0]);};
+ const term=()=>{let v=factor();for(;;){const c=peek();if(c==='*'){i++;v*=factor();}else if(c==='/'){i++;const d=factor();if(d===0)throw 0;v/=d;}else return v;}};
+ const expr=()=>{let v=term();for(;;){const c=peek();if(c==='+'){i++;v+=term();}else if(c==='-'){i++;v-=term();}else return v;}};
+ try{const v=expr();if(peek()!==undefined)return NaN;return isFinite(v)?Math.round(v*10000)/10000:NaN;}catch(e){return NaN;}}
+// Enter: to the next field of the form (the value is taken first).
+function nextField(i){const box=i.closest('#form,#marks,aside')||document;const all=[...box.querySelectorAll('input[type=text]:not([disabled]),select:not([disabled])')].filter(x=>x.offsetParent!==null);const k=all.indexOf(i);
+ if(k>=0&&k<all.length-1){all[k+1].focus();}else i.blur();}
+function selectAll(i){let fresh=false;i.addEventListener('focus',()=>{fresh=true;try{i.select();}catch(e){}});i.addEventListener('mouseup',e=>{if(fresh){e.preventDefault();fresh=false;}});
+ i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.dispatchEvent(new Event('change'));nextField(i);}});}
+// ↑/↓ on a number: ±1 (Shift ±10, Alt ±0.1), saved a moment after the last key.
+function stepper(i){let timer=null;i.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();
+ const x=i.value.trim()===''?num((/^=\s*(-?[\d.]+)/.exec(i.placeholder)||[0,'0'])[1]):num(i.value);if(isNaN(x))return;
+ const step=e.shiftKey?10:e.altKey?0.1:1;const v=Math.round((x+(e.key==='ArrowUp'?step:-step))*1000)/1000;i.value=String(v);i.dispatchEvent(new Event('input'));
+ clearTimeout(timer);timer=setTimeout(()=>i.dispatchEvent(new Event('change')),450);});
+ i.addEventListener('blur',()=>{if(timer){clearTimeout(timer);timer=null;i.dispatchEvent(new Event('change'));}});}
 function mine(){return templates.filter(t=>(t.kind||'groove')===kind);}
 function tpl(){return templates.find(t=>t.id===current);}
 function savedText(text,cls){const s=$('saved');s.textContent=text;s.className='saved'+(cls?' '+cls:'');}
@@ -108,64 +157,79 @@ function savedText(text,cls){const s=$('saved');s.textContent=text;s.className='
 let savingNow=false;
 function save(){const t=tpl();if(!t)return;const bad=document.querySelector('#form input.bad');if(bad){savedText('Có ô số chưa đúng (ô viền đỏ) — sửa rồi lưu.','error');return;}dirty=false;savingNow=true;savedText('Đang lưu…');call('save',JSON.stringify(t));}
 function touched(){dirty=true;savedText('● Chưa lưu','dirty');}
-function row(label,input){const r=el('label',undefined,'row');r.appendChild(el('span',label));r.appendChild(input);return r;}
-function text(t,key){const i=el('input');i.type='text';i.value=t[key]??'';selectAll(i);i.addEventListener('input',touched);i.addEventListener('change',()=>{t[key]=i.value.trim();save();});return i;}
-function numberIn(obj,key,after){const i=el('input');i.type='text';i.inputMode='decimal';i.value=obj[key]??0;selectAll(i);
+function row(label,input,unit){const r=el('label',undefined,'row');r.appendChild(el('span',label));r.appendChild(unit?withUnit(input,unit):input);return r;}
+function withUnit(input,unit){const w=el('span',undefined,'unit');w.dataset.unit=unit;w.appendChild(input);return w;}
+function text(t,key){const i=el('input');i.type='text';i.value=t[key]??'';selectAll(i);i.addEventListener('input',touched);i.addEventListener('change',()=>{const v=i.value.trim();if(v===(t[key]??''))return;t[key]=v;save();});return i;}
+function numberIn(obj,key,after){const i=el('input');i.type='text';i.inputMode='decimal';i.dataset.key=key;i.value=obj[key]??0;selectAll(i);stepper(i);
  i.addEventListener('input',()=>{i.classList.toggle('bad',isNaN(num(i.value)));touched();});
- i.addEventListener('change',()=>{const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}i.classList.remove('bad');obj[key]=x;if(after)after();save();});return i;}
+ i.addEventListener('change',()=>{const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}i.classList.remove('bad');
+  if(String(x)!==i.value.trim()){i.value=String(x);i.classList.add('flash');setTimeout(()=>i.classList.remove('flash'),600);}
+  if(obj[key]===x&&!dirty)return;obj[key]=x;if(after)after();save();});return i;}
 function number(t,key){return numberIn(t,key);}
 function check(t,key){const i=el('input');i.type='checkbox';i.checked=!!t[key];i.addEventListener('change',()=>{t[key]=i.checked;save();});const w=el('div');w.appendChild(i);return w;}
+function inlineCheck(t,key,label,after){const l=el('label',undefined,'inline');const i=el('input');i.type='checkbox';i.checked=!!t[key];i.addEventListener('change',()=>{t[key]=i.checked;if(after)after();save();});l.append(i,el('span',label));return l;}
 function selectIn(obj,key,options,after){const s=el('select');Object.entries(options).forEach(([v,label])=>{const o=el('option',label);o.value=v;s.appendChild(o);});s.value=obj[key];s.onchange=()=>{obj[key]=s.value;if(after)after();save();};return s;}
 function cutSelect(t,list){const o={};list.forEach(c=>o[c]=c);return selectIn(t,'cut',o);}
+// A box of fields with a title; folding ones remember being open.
+function section(title,parts,opts){opts=opts||{};const body=el('div',undefined,'body');let f=null;
+ parts.filter(Boolean).forEach(p=>{if(p.classList&&p.classList.contains('row')){if(!f){f=el('div',undefined,'fields');body.appendChild(f);}f.appendChild(p);}else{f=null;body.appendChild(p);}});
+ if(!opts.fold){const s=el('div',undefined,'sec');const h=el('div',undefined,'sechead');h.appendChild(el('span',title));if(opts.extra)h.appendChild(opts.extra);if(opts.sum)h.appendChild(el('span',opts.sum,'sum'));s.append(h,body);return s;}
+ const d=el('details',undefined,'sec');const key='sec_'+opts.fold;d.open=memo.get(key,!!opts.open);d.addEventListener('toggle',()=>memo.set(key,d.open));
+ const h=el('summary');h.appendChild(el('span',title));if(opts.sum)h.appendChild(el('span',opts.sum,'sum'));d.append(h,body);return d;}
+// Long explanations behind ⓘ (open or closed as last time).
+function tip(textContent,key){const d=el('details',undefined,'tip');d.open=memo.get('tip_'+key,false);d.addEventListener('toggle',()=>memo.set('tip_'+key,d.open));d.appendChild(el('summary','ⓘ Hướng dẫn'));d.appendChild(el('div',textContent));return d;}
 function renderTabs(){const b=$('tabs');b.replaceChildren();KINDS.forEach(([k,label])=>{const x=el('button',label);x.className=k===kind?'active':'';x.onclick=()=>{if(kind===k)return;kind=k;current=(mine().find(t=>t.default)||mine()[0]||{}).id;call('tab',k);render();};b.appendChild(x);});}
-function renderList(){const l=$('list');l.replaceChildren();mine().forEach(t=>{const b=el('button',t.name);if(t.default)b.appendChild(el('span','mặc định','def'));b.className=t.id===current?'active':'';
- // Picking a template uses it right away.
- b.onclick=()=>{current=t.id;call('select',t.id);render();};l.appendChild(b);});}
-function machining(f,t){
- f.appendChild(row('Tên dao',text(t,'tool')));
- f.appendChild(row('Kiểu đường cắt',cutSelect(t,cuts)));
- f.appendChild(row('Đường kính dao',number(t,'cutter')));
- f.appendChild(row('Độ sâu cắt',number(t,'depth')));
- f.appendChild(row('Số lượt cắt',number(t,'passes')));
+// Under each name: what the template does, to pick the right one at a glance.
+function fmt(v){return String(Math.round((+v||0)*100)/100).replace('.',',');}
+function summary(t){
+ if(t.kind==='hole')return 'Ø'+fmt(t.diameter)+' · sâu '+fmt(t.depth)+(+t.count>1?' · '+t.count+' lỗ':'')+' · dao '+t.tool;
+ if(t.kind==='shape')return (t.profiles||[]).length+' biên dạng · sâu '+fmt(t.depth)+' · '+t.tool;
+ if(t.kind==='door'){const n={};(t.elements||[]).forEach(e=>{const l=(elementTypes[e.type]||e.type).replace(/ \(.*\)/,'');n[l]=(n[l]||0)+1;});return Object.entries(n).map(([l,c])=>c>1?c+' '+l.toLowerCase():l).join(' + ');}
+ return t.tool+' · rộng '+fmt(+t.width>0?t.width:t.cutter)+' · sâu '+fmt(t.depth)+(t.wire?' · soi dây':'');}
+function plain(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();}
+function renderList(){const l=$('list');l.replaceChildren();const all=mine();const fl=$('filter');fl.style.display=all.length>6?'':'none';
+ const q=all.length>6?plain(filterText.trim()):'';
+ all.filter(t=>!q||plain(t.name).includes(q)||plain(summary(t)).includes(q)).forEach(t=>{const b=el('button');const n=el('b',t.name);if(t.default)n.appendChild(el('span','mặc định','def'));b.append(n,el('small',summary(t)));b.title=t.name+' — '+summary(t);b.className=t.id===current?'active':'';
+  // Picking a template uses it right away.
+  b.onclick=()=>{current=t.id;call('select',t.id);render();};l.appendChild(b);});
+ if(!l.children.length)l.appendChild(el('div','Không có mẫu nào khớp.','muted'));}
+function machining(f,t,depth,opts){
+ f.appendChild(section(opts&&opts.title||'Dao',[depth&&row('Độ sâu cắt',number(t,'depth'),'mm'),row('Tên dao',text(t,'tool')),row('Đường kính dao',number(t,'cutter'),'mm'),row('Kiểu đường cắt',cutSelect(t,cuts)),row('Số lượt cắt',number(t,'passes')),row('Tính vào chi phí',check(t,'cost'))],opts));
 }
+// Name and Mặc định on one line, at the top of every tab.
+function headLine(f,t){const h=el('div',undefined,'head');const nameInput=text(t,'name');nameInput.id='tpl_name';h.appendChild(row('Tên mẫu',nameInput));
+ h.appendChild(inlineCheck(t,'default','Mặc định',()=>renderList()));f.appendChild(h);}
 function renderForm(){
  const f=$('form');f.replaceChildren();const t=tpl();if(!t){f.appendChild(el('div','Chưa có mẫu.','muted'));return;}
- const nameInput=text(t,'name');nameInput.id='tpl_name';f.appendChild(row('Tên',nameInput));
- f.appendChild(row('Mặc định',check(t,'default')));
+ headLine(f,t);
  if(t.kind==='hole')return renderHole(f,t);
  if(t.kind==='shape')return renderShape(f,t);
  if(t.kind==='door')return renderDoor(f,t);
  // How the groove runs while drawing (not part of the template): also Tab, ← →, n/d/t + Enter, right-click.
  const dir=el('select');dir.id='groove_dir';[['','Tự động (theo cạnh gần nhất)'],['ngang','Ngang'],['doc','Dọc']].forEach(([v,l])=>{const o=el('option',l);o.value=v;dir.appendChild(o);});
  dir.value=grooveDir||'';dir.onchange=()=>{grooveDir=dir.value||null;call('set_direction',dir.value);};
- const dr=row('Hướng rãnh khi vẽ',dir);dr.classList.add('wide');f.appendChild(dr);
- f.appendChild(row('Tính vào chi phí',check(t,'cost')));
+ f.appendChild(section('Rãnh',[row('Rộng rãnh',number(t,'width'),'mm'),row('Độ sâu cắt',number(t,'depth'),'mm'),row('Hướng khi vẽ',dir),
+  el('div','Rộng 0 = bằng đường kính dao. Hướng khi vẽ: cũng đổi được bằng Tab hoặc ← → khi đang vẽ.','note')]));
  machining(f,t);
- f.appendChild(row('Rộng rãnh (0 = bằng dao)',number(t,'width')));
- const ends=el('div',undefined,'ends');ENDS.forEach(([key,label])=>{ends.appendChild(el('span',label));const i=number(t,key);i.title='Chừa đầu '+label.toLowerCase()+' (mm). Âm = bào lố ra ngoài tấm';ends.appendChild(i);});
- const er=row('Chừa đầu rãnh (mm)',ends);er.classList.add('wide');er.querySelector('span').style.alignSelf='start';f.appendChild(er);
- f.appendChild(el('div','Chừa đầu: rãnh ngang theo Trái/Phải, rãnh đứng theo Dưới/Trên, rãnh theo chiều sâu theo Trước/Sau. Số âm (vd -3) = dao bào lố ra ngoài cạnh tấm.','note'));
- const wire=check(t,'wire');wire.querySelector('input').addEventListener('change',()=>renderForm());f.appendChild(row('Tạo đường soi dây',wire));
- if(t.wire){
-  f.appendChild(row('Tên (layer) soi dây',text(t,'wire_name')));
-  f.appendChild(row('Cao (rộng) soi dây',number(t,'wire_width')));
-  f.appendChild(row('Sâu soi dây',number(t,'wire_depth')));
-  if(!t.wire_side)t.wire_side='auto';
-  f.appendChild(row('Soi dây đi về',selectIn(t,'wire_side',{auto:'Tự động (phía gần chỗ bấm)',left:'Bên trái rãnh LED',right:'Bên phải rãnh LED',same:'Phía sau / mép xa (kiểu cũ)'})));
-  f.appendChild(el('div','Soi dây nằm trên hồi, mép dưới bằng mặt dưới của đợt: lắp đợt vào là che kín. Rãnh LED dọc trên hồi → soi dây ở đợt gần điểm bấm nhất, từ rãnh LED ra hết hồi phía sau. Rãnh LED ngang dưới đợt → soi dây trên hồi trái / phải (Tự động: hồi gần chỗ bấm). Rãnh LED dọc trên hậu → từ rãnh LED sang mép trái / phải tấm hậu. Khi vẽ: Tab đổi Tự động / Ngang / Dọc để làm rãnh LED nằm ngang ở giữa tấm. Không đặt được soi dây thì rãnh LED vẫn được tạo (có báo). Soi dây đi theo rãnh LED: tủ đổi cỡ, đợt dời chỗ, sửa hay xóa rãnh LED thì soi dây tự theo.','note'));
- }
+ // Chừa đầu rãnh: folded while every end is 0.
+ const ends=el('div',undefined,'ends');ENDS.forEach(([key,label])=>{ends.appendChild(el('span',label));const i=number(t,key);i.title='Chừa đầu '+label.toLowerCase()+' (mm). Âm = bào lố ra ngoài tấm';ends.appendChild(withUnit(i,'mm'));});
+ const used=ENDS.filter(([k])=>+t[k]).map(([k,l])=>l+' '+fmt(t[k]));
+ f.appendChild(section('Chừa đầu rãnh',[ends,el('div','Rãnh ngang theo Trái/Phải, rãnh đứng theo Dưới/Trên, rãnh theo chiều sâu theo Trước/Sau. Số âm (vd -3) = dao bào lố ra ngoài cạnh tấm.','note')],
+  {fold:'ends',open:used.length>0,sum:used.length?used.join(' · '):'không chừa'}));
+ // Soi dây: switched on in its title; its fields only when on.
+ const on=inlineCheck(t,'wire','Tạo đường soi dây',()=>renderForm());
+ const parts=[];if(t.wire){if(!t.wire_side)t.wire_side='auto';
+  parts.push(row('Tên (layer)',text(t,'wire_name')),row('Cao (rộng)',number(t,'wire_width'),'mm'),row('Sâu',number(t,'wire_depth'),'mm'),
+   row('Soi dây đi về',selectIn(t,'wire_side',{auto:'Tự động (phía gần chỗ bấm)',left:'Bên trái rãnh LED',right:'Bên phải rãnh LED',same:'Phía sau / mép xa (kiểu cũ)'})),
+   tip('Soi dây nằm trên hồi, mép dưới bằng mặt dưới của đợt: lắp đợt vào là che kín. Rãnh LED dọc trên hồi → soi dây ở đợt gần điểm bấm nhất, từ rãnh LED ra hết hồi phía sau. Rãnh LED ngang dưới đợt → soi dây trên hồi trái / phải (Tự động: hồi gần chỗ bấm). Rãnh LED dọc trên hậu → từ rãnh LED sang mép trái / phải tấm hậu. Không đặt được soi dây thì rãnh LED vẫn được tạo (có báo). Soi dây đi theo rãnh LED: tủ đổi cỡ, đợt dời chỗ, sửa hay xóa rãnh LED thì soi dây tự theo.','wire'));}
+ else parts.push(el('div','Bật để mỗi rãnh LED có thêm đường soi dây đi ra phía sau.','note'));
+ f.appendChild(section('Soi dây',parts,{extra:on}));
 }
 // Like OneClick "Lỗ tùy biến".
 function renderHole(f,t){
- f.appendChild(row('Số lượng',number(t,'count')));
- f.appendChild(row('Khoảng cách tâm',number(t,'pitch')));
- f.appendChild(row('Đường kính',number(t,'diameter')));
- f.appendChild(row('Số dao',text(t,'tool')));
- f.appendChild(row('Độ sâu cắt',number(t,'depth')));
- f.appendChild(row('Số lần xuống dao',number(t,'passes')));
- f.appendChild(row('Kiểu đường cắt',cutSelect(t,holeCuts)));
- f.appendChild(row('Tính vào chi phí',check(t,'cost')));
- f.appendChild(el('div','Số lượng 1: bấm một lần là một lỗ. Từ 2: bấm điểm 1, rê đến điểm 2, bấm — lỗ chia đều (gõ số lỗ rồi Enter khi rê). Chuột bắt đường gióng, cạnh, điểm giữa; tâm lỗ đặt đúng điểm bắt.','note'));
+ f.appendChild(section('Lỗ',[row('Đường kính',number(t,'diameter'),'mm'),row('Độ sâu cắt',number(t,'depth'),'mm'),row('Số lượng',number(t,'count')),row('Khoảng cách tâm',number(t,'pitch'),'mm'),
+  tip('Số lượng 1: bấm một lần là một lỗ. Từ 2: bấm điểm 1, rê đến điểm 2, bấm — lỗ chia đều (gõ số lỗ rồi Enter khi rê). Chuột bắt đường gióng, cạnh, điểm giữa; tâm lỗ đặt đúng điểm bắt.','hole')]));
+ f.appendChild(section('Dao',[row('Số dao',text(t,'tool')),row('Kiểu đường cắt',cutSelect(t,holeCuts)),row('Số lần xuống dao',number(t,'passes')),row('Tính vào chi phí',check(t,'cost'))]));
 }
 // Outline helpers, the same as profiles.rb (for the preview only).
 function rrect(u0,v0,u1,v1,r){if(r<=1e-6)return[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];r=Math.min(r,(u1-u0)/2,(v1-v0)/2);const pts=[];[[u1-r,v0+r,-90],[u1-r,v1-r,0],[u0+r,v1-r,90],[u0+r,v0+r,180]].forEach(([cu,cv,s])=>{for(let i=0;i<=8;i++){const a=(s+90*i/8)*Math.PI/180;pts.push([cu+r*Math.cos(a),cv+r*Math.sin(a)]);}});return pts;}
@@ -218,37 +282,38 @@ function svgPreview(paths,box){const NS='http://www.w3.org/2000/svg';const pts=p
  const w=el('div',undefined,'preview');w.appendChild(s);return w;}
 // Rãnh tùy chỉnh: several outlines, each with its size, corner radius, sides, offset and angle.
 function renderShape(f,t){
- const holder=el('div');f.appendChild(holder);
+ const holder=el('div');
  const draw=()=>{holder.replaceChildren(svgPreview(t.profiles.map(p=>[profilePts(p),true])));};draw();
  const bar=el('div',undefined,'itembar');const add=el('button','＋ Thêm biên dạng');add.onclick=()=>{t.profiles.push({type:'rect',w:100,h:40,r:0,n:6,dx:0,dy:0,angle:0,art:Object.keys(art)[0]});save();renderForm();};
  const smp=el('select');smp.appendChild(el('option','Thêm biên dạng mẫu…'));Object.keys(samples).forEach(k=>{const o=el('option',k);o.value=k;smp.appendChild(o);});
  smp.onchange=()=>{const list=samples[smp.value];if(list){list.forEach(p=>t.profiles.push(Object.assign({type:'rect',w:100,h:40,r:0,n:6,dx:0,dy:0,angle:0},p)));save();renderForm();}};
- bar.appendChild(add);bar.appendChild(smp);f.appendChild(bar);
- const tb=el('table',undefined,'items');const hr=el('tr');['Loại','Hình','Rộng','Cao','Bán kính góc','Số góc','Lệch X','Lệch Y','Xoay°',''].forEach(h=>hr.appendChild(el('th',h)));tb.appendChild(hr);
+ bar.append(add,smp);
+ const tw=el('div',undefined,'tablewrap');const tb=el('table',undefined,'items');tw.appendChild(tb);
+ const hr=el('tr');['Loại','Hình','Rộng','Cao','Bo góc','Số góc','Lệch X','Lệch Y','Xoay°',''].forEach(h=>hr.appendChild(el('th',h)));tb.appendChild(hr);
  const artNames={};Object.keys(art).forEach(n=>artNames[n]=n);
  t.profiles.forEach((p,i)=>{const r=el('tr');const c=x=>{const td=el('td');td.appendChild(x);r.appendChild(td);};
   c(selectIn(p,'type',profileTypes,()=>{if(p.type==='art'&&!p.art)p.art=Object.keys(art)[0];draw();renderForm();}));
   if(!p.art)p.art=Object.keys(art)[0];const pic=selectIn(p,'art',artNames,draw);pic.disabled=p.type!=='art';c(pic);
   ['w','h','r','n','dx','dy','angle'].forEach(k=>{const inp=numberIn(p,k,draw);if((k==='h'&&['circle','polygon'].includes(p.type))||(k==='r'&&p.type!=='rect')||(k==='n'&&p.type!=='polygon'))inp.disabled=true;c(inp);});
-  const x=el('button','✕');x.title='Bỏ biên dạng';x.onclick=()=>{if(t.profiles.length<2)return;t.profiles.splice(i,1);save();renderForm();};c(x);tb.appendChild(r);});
- f.appendChild(tb);
- f.appendChild(el('div','Rộng/Cao: kích thước biên dạng (Tròn, Đa giác: Rộng = đường kính). Lệch X/Y: tâm biên dạng so với điểm bấm. Mỗi biên dạng là một hốc khi xuất HP Gcode. Hình mẫu (con vật, mặt trăng, ngôi sao…): chọn ở cột Hình, Rộng × Cao là khung bao của hình.','note'));
- f.appendChild(row('Tính vào chi phí',check(t,'cost')));
- machining(f,t);
+  const x=el('button','✕');x.title=t.profiles.length<2?'Phải còn ít nhất một biên dạng':'Bỏ biên dạng';x.disabled=t.profiles.length<2;x.onclick=()=>{if(t.profiles.length<2)return;t.profiles.splice(i,1);save();renderForm();};c(x);tb.appendChild(r);});
+ f.appendChild(section('Biên dạng ('+t.profiles.length+')',[holder,bar,tw,
+  tip('Rộng/Cao: kích thước biên dạng (Tròn, Đa giác: Rộng = đường kính). Lệch X/Y: tâm biên dạng so với điểm bấm. Mỗi biên dạng là một hốc khi xuất HP Gcode. Hình mẫu (con vật, mặt trăng, ngôi sao…): chọn ở cột Hình, Rộng × Cao là khung bao của hình.','shape')]));
+ machining(f,t,true);
 }
 // Cánh biên dạng: each element is a card — its shape (measured from the door
 // edges) and its own face, layer and machining (empty = the template's).
-function optNumber(obj,key,placeholder){const i=el('input');i.type='text';i.inputMode='decimal';i.placeholder=placeholder;i.value=obj[key]??'';selectAll(i);
+function optNumber(obj,key,placeholder){const i=el('input');i.type='text';i.inputMode='decimal';i.dataset.key=key;i.placeholder=placeholder;i.value=obj[key]??'';selectAll(i);stepper(i);
  i.addEventListener('input',()=>{i.classList.toggle('bad',i.value.trim()!==''&&isNaN(num(i.value)));touched();});
- i.addEventListener('change',()=>{if(i.value.trim()===''){delete obj[key];i.classList.remove('bad');save();return;}const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}i.classList.remove('bad');obj[key]=x;save();});return i;}
+ i.addEventListener('change',()=>{if(i.value.trim()===''){if(obj[key]===undefined&&!dirty)return;delete obj[key];i.classList.remove('bad');save();return;}const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}i.classList.remove('bad');
+  if(String(x)!==i.value.trim())i.value=String(x);if(obj[key]===x&&!dirty)return;obj[key]=x;save();});return i;}
 function optText(obj,key,placeholder){const i=el('input');i.type='text';i.placeholder=placeholder;i.value=obj[key]??'';selectAll(i);i.addEventListener('input',touched);
- i.addEventListener('change',()=>{const v=i.value.trim();if(v)obj[key]=v;else delete obj[key];save();});return i;}
+ i.addEventListener('change',()=>{const v=i.value.trim();if(v===(obj[key]??''))return;if(v)obj[key]=v;else delete obj[key];save();});return i;}
 const SHOW={glass:['r','top_shape','rise','orient'],frame:['r'],arch:['rise','orient'],cathedral:['rise','span','orient'],lines:['dir','count'],louver:['count','slot'],cross:[]};
 const FIELD={r_tl:'Bo trên trái',r_tr:'Bo trên phải',r_bl:'Bo dưới trái',r_br:'Bo dưới phải',top_shape:'Đỉnh ô kính',orient:'Hướng vòm',extra:'Cắt sâu thêm (xuyên)',r:'Bo góc',rise:'Độ vồng',span:'Rộng vòm (0 = 60%)',count:'Số đường / nan',slot:'Cao nan',dir:'Hướng'};
 function field(label,input){const w=el('label',undefined,'cell');w.appendChild(el('span',label));w.appendChild(input);return w;}
 // Door preview: openings cut through (dark), rebate bands (orange), pockets
-// (pink), lines (red), on a door of the size typed above it.
-let previewW=450,previewH=700;
+// (pink), lines (red), on a door of the size typed above it (remembered).
+let previewW=memo.get('pv_w',450),previewH=memo.get('pv_h',700);
 function doorPreview(t,W,H){const NS='http://www.w3.org/2000/svg';const s=document.createElementNS(NS,'svg');const pad=20;
  s.setAttribute('viewBox',`${-pad} ${-(H+pad)} ${W+2*pad} ${H+2*pad}`);
  const poly=(pts,attrs)=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',pts.map(r=>'M'+r.map(([u,v])=>u+','+(-v)).join('L')+'Z').join(''));e.setAttribute('fill-rule','evenodd');e.setAttribute('vector-effect','non-scaling-stroke');Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));s.appendChild(e);};
@@ -268,47 +333,49 @@ function machiningGrid(e,keys,base,through,draw,faceDefault){
  const g=el('div',undefined,'grid machining');
  const layer=el('input');layer.type='text';layer.value=e[keys.layer]??'';selectAll(layer);
  const made=el('span','→ layer HP '+(e[keys.layer]||''),'made');
- layer.addEventListener('input',()=>{made.textContent='→ layer HP '+layer.value.trim();touched();});
- layer.addEventListener('change',()=>{const v=layer.value.trim();if(!v){layer.classList.add('bad');return;}layer.classList.remove('bad');e[keys.layer]=v;save();});
+ layer.addEventListener('input',()=>{made.textContent='→ layer HP '+layer.value.trim();layer.classList.toggle('bad',!layer.value.trim());touched();});
+ layer.addEventListener('change',()=>{const v=layer.value.trim();if(!v){layer.classList.add('bad');return;}layer.classList.remove('bad');if(v===e[keys.layer]&&!dirty)return;e[keys.layer]=v;save();});
  const lc=field('Tên layer',layer);lc.appendChild(made);g.appendChild(lc);
- const tool=el('input');tool.type='text';tool.value=e[keys.tool]??'';selectAll(tool);tool.addEventListener('input',touched);
- tool.addEventListener('change',()=>{const v=tool.value.trim();if(!v){tool.classList.add('bad');return;}tool.classList.remove('bad');e[keys.tool]=v;save();});
+ const tool=el('input');tool.type='text';tool.value=e[keys.tool]??'';selectAll(tool);tool.addEventListener('input',()=>{tool.classList.toggle('bad',!tool.value.trim());touched();});
+ tool.addEventListener('change',()=>{const v=tool.value.trim();if(!v){tool.classList.add('bad');return;}tool.classList.remove('bad');if(v===e[keys.tool]&&!dirty)return;e[keys.tool]=v;save();});
  g.appendChild(field('Tên dao (số dao)',tool));
  const co={};cuts.forEach(c=>co[c]=c);const cut=selectIn(e,keys.cut,co,draw);g.appendChild(field('Kiểu đường cắt',cut));
- g.appendChild(field('Đường kính dao',numberIn(e,keys.cutter)));
- g.appendChild(field('Độ sâu cắt',through?optNumber(e,keys.depth,'xuyên (dày + '+(e.extra??0.3)+')'):numberIn(e,keys.depth)));
+ g.appendChild(field('Đường kính dao',withUnit(numberIn(e,keys.cutter),'mm')));
+ g.appendChild(field('Độ sâu cắt',through?optNumber(e,keys.depth,'xuyên (dày + '+(e.extra??0.3)+')'):withUnit(numberIn(e,keys.depth),'mm')));
  g.appendChild(field('Số lượt cắt',numberIn(e,keys.passes)));
  g.appendChild(field('Mặt',selectIn(e,keys.face,{out:'Mặt ngoài',in:'Mặt trong'})));
  return g;}
-function details(summary,content,open){const d=el('details',undefined,'more');if(open)d.open=true;d.appendChild(el('summary',summary));d.appendChild(content);return d;}
-// Cards folded by the user (template id:index → true = open).
-const cardOpen={};
+// Cards opened / folded by the user (template id:index → true = open), remembered.
+const cardOpen=memo.get('cards',{});
+function elementSummary(e,t){const glass=e.type==='glass';return 'Trái '+fmt(e.left)+' · Phải '+fmt(e.right)+' · Trên '+fmt(e.top)+' · Dưới '+fmt(e.bottom)+' · layer HP '+(e.layer||(glass?'CẮT KÍNH':t.name))+(glass&&e.hem!==false?' · hèm '+fmt(e.hem_width):'');}
 function renderDoor(f,t){
  // Cards on the left, the preview kept in view on the right.
  const wrap=el('div',undefined,'doorwrap');const main=el('div');const side=el('div',undefined,'doorside');wrap.append(main,side);f.appendChild(wrap);
- // Preview with a door size the user can change (not saved).
+ // Preview with a door size the user can change (not part of the template).
  const pv=el('div',undefined,'preview door');const holder=el('div');
  const size=el('div',undefined,'pvsize');const wi=el('input');wi.type='text';wi.value=previewW;const hi=el('input');hi.type='text';hi.value=previewH;
- [wi,hi].forEach(i=>{selectAll(i);i.addEventListener('change',()=>{const w=num(wi.value),h=num(hi.value);if(w>50&&h>50){previewW=w;previewH=h;draw();}});});
- size.append(el('span','Cánh'),wi,el('span','×'),hi,el('span','mm'));
- const legend=el('div',undefined,'legend');legend.innerHTML='<i class="k hole"></i>Đục thủng <i class="k band"></i>Hèm kính <i class="k pocket"></i>Phay hốc <i class="k line"></i>Đường soi';
+ [wi,hi].forEach(i=>{selectAll(i);i.addEventListener('change',()=>{const w=num(wi.value),h=num(hi.value);if(w>50&&h>50){previewW=w;previewH=h;memo.set('pv_w',w);memo.set('pv_h',h);draw();}});});
+ size.append(el('span','Cánh'),wi,el('span','×'),hi,el('span','mm'));size.title='Cỡ cánh để xem trước (không lưu vào mẫu)';
+ const legend=el('div',undefined,'legend');legend.innerHTML='<span><i class="k hole"></i>Đục thủng</span><span><i class="k band"></i>Hèm kính</span><span><i class="k pocket"></i>Phay hốc</span><span><i class="k line"></i>Đường soi</span>';
  const draw=()=>{holder.replaceChildren(doorPreview(t,previewW,previewH));};draw();
  pv.append(size,holder,legend);side.appendChild(pv);
  const bar=el('div',undefined,'itembar');
- const add=el('button','＋ Thêm biên dạng');add.onclick=()=>{t.elements.push({type:'frame',left:80,right:80,top:80,bottom:80,r:0,rise:80,span:0,count:3,slot:10,dir:'h',face:'out'});save();renderForm();};
- const addGlass=el('button','＋ Thêm ô kính');addGlass.onclick=()=>{t.elements.push({type:'glass',left:70,right:70,top:70,bottom:70,r:0,rise:0,top_shape:'rect',extra:0.3,hem:true,hem_mode:'offset',hem_width:10,hem_depth:8,hem_face:'in',face:'out'});save();renderForm();};
- bar.append(add,addGlass);main.appendChild(bar);
+ const add=el('button','＋ Thêm biên dạng');add.onclick=()=>{t.elements.push({type:'frame',left:80,right:80,top:80,bottom:80,r:0,rise:80,span:0,count:3,slot:10,dir:'h',face:'out'});cardOpen[t.id+':'+(t.elements.length-1)]=true;memo.set('cards',cardOpen);save();renderForm();};
+ const addGlass=el('button','＋ Thêm ô kính');addGlass.onclick=()=>{t.elements.push({type:'glass',left:70,right:70,top:70,bottom:70,r:0,rise:0,top_shape:'rect',extra:0.3,hem:true,hem_mode:'offset',hem_width:10,hem_depth:8,hem_face:'in',face:'out'});cardOpen[t.id+':'+(t.elements.length-1)]=true;memo.set('cards',cardOpen);save();renderForm();};
+ const all=el('button',undefined);const anyOpen=t.elements.some((e,i)=>cardOpen[t.id+':'+i]??(t.elements.length<=2||i===0));
+ all.textContent=anyOpen?'▸ Thu gọn hết':'▾ Mở hết';all.title='Thu gọn / mở mọi biên dạng';all.onclick=()=>{t.elements.forEach((e,i)=>cardOpen[t.id+':'+i]=!anyOpen);memo.set('cards',cardOpen);renderForm();};
+ bar.append(add,addGlass,all);main.appendChild(bar);
  t.elements.forEach((e,i)=>{const card=el('div',undefined,'card');
   const head=el('div',undefined,'cardhead');head.appendChild(el('b',(i+1)+'.'));head.appendChild(selectIn(e,'type',elementTypes,()=>{if(e.type==='glass'){e.layer='CẮT KÍNH';e.cut='Phay biên trong';delete e.depth;}else if(e.layer==='CẮT KÍNH'){e.layer=t.name;e.cut=t.cut;e.depth=t.depth;}draw();renderForm();}));
   const key=t.id+':'+i;const open=cardOpen[key]??(t.elements.length<=2||i===0);
-  const fold=el('button',open?'▾':'▸','fold');fold.title=open?'Thu gọn':'Mở';fold.onclick=()=>{cardOpen[key]=!open;renderForm();};head.insertBefore(fold,head.firstChild);
+  const fold=el('button',open?'▾':'▸','fold');fold.title=open?'Thu gọn':'Mở';fold.onclick=()=>{cardOpen[key]=!open;memo.set('cards',cardOpen);renderForm();};head.insertBefore(fold,head.firstChild);
   const glass=e.type==='glass';
-  if(!open){head.appendChild(el('span','Trái '+e.left+' · Phải '+e.right+' · Trên '+e.top+' · Dưới '+e.bottom+' · layer HP '+(e.layer||(glass?'CẮT KÍNH':t.name)),'sum'));card.classList.add('closed');}
-  const x=el('button','✕');x.title='Bỏ biên dạng';x.onclick=()=>{if(t.elements.length<2)return;t.elements.splice(i,1);save();renderForm();};head.appendChild(x);card.appendChild(head);
+  if(!open){const sum=el('span',elementSummary(e,t),'sum');sum.style.cursor='pointer';sum.title='Bấm để mở';sum.onclick=fold.onclick;head.appendChild(sum);card.classList.add('closed');}
+  const x=el('button','✕');x.title=t.elements.length<2?'Phải còn ít nhất một biên dạng':'Bỏ biên dạng';x.disabled=t.elements.length<2;x.onclick=()=>{if(t.elements.length<2)return;t.elements.splice(i,1);save();renderForm();};head.appendChild(x);card.appendChild(head);
   if(!open){main.appendChild(card);return;}
   card.appendChild(el('div',glass?'Ô kính (đục thủng cánh) — cách cạnh cánh':'Vị trí — cách cạnh cánh','subhead'));
   const g=el('div',undefined,'grid');
-  [['left','Trái'],['right','Phải'],['top','Trên'],['bottom','Dưới']].forEach(([k,l])=>g.appendChild(field(l,numberIn(e,k,draw))));
+  [['left','Trái'],['right','Phải'],['top','Trên'],['bottom','Dưới']].forEach(([k,l])=>g.appendChild(field(l,withUnit(numberIn(e,k,draw),'mm'))));
   (SHOW[e.type]||[]).filter(k=>!/^r_/.test(k)).forEach(k=>{let input;
    if(k==='dir')input=selectIn(e,'dir',{h:'Ngang',v:'Dọc'},draw);
    else if(k==='top_shape')input=selectIn(e,'top_shape',{rect:'Vuông / bo góc',arch:'Vòm'},()=>{draw();renderForm();});
@@ -324,7 +391,7 @@ function renderDoor(f,t){
   card.appendChild(el('div',glass?'Gia công đục thủng':'Gia công','subhead'));
   card.appendChild(machiningGrid(e,{layer:'layer',tool:'tool',cut:'cut',cutter:'cutter',depth:'depth',passes:'passes',face:'face'},
    {layer:glass?'CẮT KÍNH':t.name,tool:t.tool,cut:glass?'Phay biên trong':t.cut,cutter:t.cutter,depth:glass?null:t.depth,passes:t.passes},glass,draw));
-  if(glass)card.lastChild.appendChild(field('Cắt sâu thêm (mm)',numberIn(e,'extra')));
+  if(glass)card.lastChild.appendChild(field('Cắt sâu thêm',withUnit(numberIn(e,'extra'),'mm')));
   if(glass){
    // Hèm kính: a band from the edge of the opening, as wide as set — following
    // the opening (offset) or with square corners.
@@ -333,63 +400,111 @@ function renderDoor(f,t){
    if(e.hem!==false){
     const hm=machiningGrid(e,{layer:'hem_layer',tool:'hem_tool',cut:'hem_cut',cutter:'hem_cutter',depth:'hem_depth',passes:'hem_passes',face:'hem_face'},
      {layer:'HÈM KÍNH',tool:t.tool,cut:'Phay hốc',cutter:t.cutter,depth:8,passes:1},false,draw,'in');
-    hm.insertBefore(field('Rộng hèm (từ mép lỗ)',numberIn(e,'hem_width',draw)),hm.firstChild);
+    hm.insertBefore(field('Rộng hèm (từ mép lỗ)',withUnit(numberIn(e,'hem_width',draw),'mm')),hm.firstChild);
     hm.insertBefore(field('Kiểu hèm',selectIn(e,'hem_mode',{offset:'Theo hình ô kính',square:'Góc vuông'},draw)),hm.firstChild);
     card.appendChild(hm);
    }
   }
   main.appendChild(card);});
- main.appendChild(el('div','Trái/Phải/Trên/Dưới tính từ cạnh cánh, biên dạng tự theo mọi cỡ cánh. Sửa thông số: chỉ các cánh đang chọn đổi theo (cánh khác giữ nguyên). ↺ Khôi phục cánh: bỏ biên dạng, lấp lỗ, cánh như OneClick tạo.','note'));
- main.appendChild(details('Thông số chung (cho biên dạng mới thêm)',(()=>{const w=el('div');w.appendChild(row('Tính vào chi phí',check(t,'cost')));machining(w,t);return w;})(),false));
+ main.appendChild(tip('Trái/Phải/Trên/Dưới tính từ cạnh cánh, biên dạng tự theo mọi cỡ cánh. Sửa thông số: chỉ các cánh đang chọn đổi theo (cánh khác giữ nguyên). ↺ Khôi phục cánh: bỏ biên dạng, lấp lỗ, cánh như OneClick tạo.','door'));
+ machining(main,t,true,{title:'Thông số chung',fold:'door_common',sum:'cho biên dạng mới thêm · dao '+t.tool+' · sâu '+fmt(t.depth)});
 }
+// Grooves, holes and doors already made on the selected cabinet, as a table.
+const MARK_LABEL={groove:'Rãnh',hole:'Lỗ',shape:'Tùy chỉnh',door:'Cánh'};
+function markInput(g,key,title){const i=el('input');i.type='text';i.inputMode='decimal';i.value=g[key];i.title=title+' (mm)';selectAll(i);stepper(i);
+ i.addEventListener('input',()=>i.classList.toggle('bad',isNaN(num(i.value))));
+ i.addEventListener('change',()=>{const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}i.classList.remove('bad');if(String(x)!==i.value.trim())i.value=String(x);if(g[key]===x)return;g[key]=x;call('save_marks',JSON.stringify(marks));});
+ return withUnit(i,'mm');}
 function renderMarks(){
- const m=$('marks');m.replaceChildren();
+ const m=$('marks');
+ // Keep the box the user is typing in (same row, same column) after the refresh.
+ const a=document.activeElement;const inputs=[...m.querySelectorAll('input')];const at=a&&m.contains(a)?inputs.indexOf(a):-1;
+ m.replaceChildren();
  $('marks_title').textContent=target?'Rãnh / lỗ / cánh trên tủ '+(target.name||'')+' ('+marks.length+')':'Rãnh / lỗ / cánh trên tủ đang chọn';
- if(!target){m.appendChild(el('div','Chọn một tủ OneClick để xem và sửa các rãnh, lỗ, biên dạng đã tạo.','muted'));return;}
+ if(!target){m.appendChild(el('div','Chọn một tủ OneClick (hoặc tấm vẽ tay) để xem và sửa các rãnh, lỗ, biên dạng đã tạo.','muted'));return;}
  if(!marks.length){m.appendChild(el('div','Tủ này chưa có rãnh, lỗ hay biên dạng.','muted'));return;}
- m.appendChild(el('div','Xóa: bấm ✕ ở đây, hoặc chọn nhóm trong tấm rồi bấm Delete / chuột phải › HP: Xóa rãnh/lỗ đã chọn.','muted'));
- const label={hole:'Lỗ ',shape:'Tùy chỉnh ',door:'Cánh '};
- marks.forEach(g=>{const r=el('div',undefined,'mark');const name=names[g.part];
-  const where=g.kind==='door'?'':' · cách cạnh '+EDGE[g.edge.join(',')]+(g.edge2?' và '+EDGE[g.edge2.join(',')]:'');
-  r.appendChild(el('span',(label[g.kind]||'')+g.name+' · '+(name||g.part+' (tấm không còn)')+where,name?'':'missing'));
-  if(g.wire_of){const r2=r;r2.firstChild.textContent+=' (theo rãnh LED '+g.wire_of+')';}
-  const keys=g.wire_of?[['depth','sâu']]:g.kind==='door'?[['depth','sâu']]:g.edge2?[['offset','cách cạnh 1'],['offset2','cách cạnh 2'],['depth','sâu']]:[['offset','cách cạnh'],['width','rộng (0 = dao)'],['depth','sâu']];
-  keys.forEach(([key,title])=>{const i=el('input');i.type='text';i.inputMode='decimal';i.value=g[key];i.title=title+' (mm)';selectAll(i);i.onchange=()=>{const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}g[key]=x;call('save_marks',JSON.stringify(marks));};r.appendChild(i);});
-  const x=el('button','✕');x.onclick=()=>{marks=marks.filter(v=>v!==g);call('save_marks',JSON.stringify(marks));};r.appendChild(x);m.appendChild(r);});
+ const tw=el('div',undefined,'tablewrap');const tb=el('table',undefined,'marks');tw.appendChild(tb);
+ const hr=el('tr');['Loại','Mẫu','Tấm','Cách cạnh','Cách cạnh 2','Rộng (0 = dao)','Sâu',''].forEach(h=>hr.appendChild(el('th',h)));tb.appendChild(hr);
+ marks.forEach(g=>{const r=el('tr');const name=names[g.part];const td=x=>{const c=el('td');if(x)c.appendChild(typeof x==='string'?el('span',x):x);r.appendChild(c);return c;};
+  td(MARK_LABEL[g.kind]||'Rãnh');
+  td(g.name+(g.wire_of?' (theo rãnh LED '+g.wire_of+')':''));
+  const p=td(name||g.part+' (tấm không còn)');if(!name)p.className='missing';
+  const simple=g.wire_of||g.kind==='door';
+  const edge=k=>g[k]?' '+EDGE[g[k].join(',')]:'';
+  const off=td(simple?null:markInput(g,'offset','cách cạnh'+edge('edge')));if(!simple&&g.edge)off.title='từ cạnh'+edge('edge');
+  const off2=td(simple||!g.edge2?null:markInput(g,'offset2','cách cạnh 2'+edge('edge2')));if(!simple&&g.edge2)off2.title='từ cạnh'+edge('edge2');
+  td(simple||g.edge2?null:markInput(g,'width','rộng'));
+  td(markInput(g,'depth','sâu'));
+  const x=el('button','✕');x.title='Xóa';x.onclick=()=>{marks=marks.filter(v=>v!==g);call('save_marks',JSON.stringify(marks));};td(x);
+  tb.appendChild(r);});
+ m.appendChild(tw);
+ m.appendChild(el('div','Đổi số rồi Enter là tủ đổi theo. Xóa: bấm ✕, hoặc chọn nhóm trong tấm rồi bấm Delete / chuột phải › HP: Xóa rãnh/lỗ đã chọn.','note'));
+ if(at>=0){const again=m.querySelectorAll('input')[at];if(again){again.focus();try{again.select();}catch(e){}}}
 }
-function render(){renderTabs();$('use').textContent=USE[kind];$('reset').style.display=kind==='door'?'':'none';$('pick_hint').textContent=PICK[kind];renderList();renderForm();renderMarks();}
+// Same content with keys in any order (to skip rebuilding an unchanged form).
+function stable(o){if(Array.isArray(o))return '['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';return JSON.stringify(o);}
+function keyOf(t){return kind+'|'+current+'|'+stable(t||null);}
+function render(){const p=$('panel');const top=p.scrollTop;renderTabs();$('use').textContent=USE[kind];$('reset').style.display=kind==='door'?'':'none';$('pick_hint').textContent=PICK[kind];renderList();renderForm();renderMarks();p.scrollTop=top;
+ formKey=keyOf(tpl());}
 window.HPGroove={load(d){
  // While typing, keep the template object the inputs are bound to: the next
  // change must be saved together with the earlier ones (1.3.0 lost them).
  const typingNow=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#form');
- const editing=typingNow?tpl():null;
+ const shown=tpl();const editing=typingNow?shown:null;
  templates=d.templates;
  if(editing){const i=templates.findIndex(t=>t.id===editing.id);if(i>=0)templates[i]=editing;}
- cuts=d.cuts;holeCuts=d.hole_cuts||[];grooveDir=d.direction??null;marks=d.marks||[];names=d.part_names||{};target=d.target;
+ // Lists sent once per opened box (later answers leave them out).
+ cuts=d.cuts||cuts;holeCuts=d.hole_cuts||holeCuts;grooveDir=d.direction??null;marks=d.marks||[];names=d.part_names||{};target=d.target;
  profileTypes=d.profile_types||profileTypes;elementTypes=d.element_types||elementTypes;samples=d.samples||samples;art=d.art||art;
  const kindBefore=kind;kind=d.kind||kind;
  const before=current;
  // The plugin knows which template is selected (also right after Thêm / Nhân bản).
  if(d.current&&templates.some(t=>t.id===d.current))current=d.current;
  if(!mine().some(t=>t.id===current))current=mine()[0]&&mine()[0].id;
- const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#form');
- if(typing&&before===current&&kindBefore===kind&&!focusName){renderTabs();renderList();renderMarks();}else render();
+ // Same template, typing in it or nothing changed in it: keep the form as it is
+ // (its bound template, scroll, open cards); otherwise build it again.
+ let rebuild=!(before===current&&kindBefore===kind&&!focusName);
+ if(!rebuild&&!editing){const i=templates.findIndex(t=>t.id===current);if(i>=0&&shown&&keyOf(templates[i])===formKey)templates[i]=shown;else rebuild=true;}
+ if(rebuild)render();else{renderTabs();renderList();renderMarks();const s=$('groove_dir');if(s&&document.activeElement!==s)s.value=grooveDir||'';}
  if(focusName){focusName=false;const n=$('tpl_name');if(n){n.focus();n.select();}}
+ finish(d);},
+ // Tests: the template the form is bound to.
+ shown(){return tpl();}};
+// The plugin's messages name a value by its key ("depth: ngoài khoảng 0.1–100."):
+// shown with the label of the box, which turns red when it is the only one.
+const KEY_LABEL={depth:'Độ sâu cắt',cutter:'Đường kính dao',passes:'Số lượt cắt',width:'Rộng rãnh',diameter:'Đường kính',count:'Số lượng',pitch:'Khoảng cách tâm',
+ wire_width:'Cao soi dây',wire_depth:'Sâu soi dây',m_left:'Chừa trái',m_right:'Chừa phải',m_front:'Chừa trước',m_back:'Chừa sau',m_bottom:'Chừa dưới',m_top:'Chừa trên',
+ w:'Rộng',h:'Cao',r:'Bo góc',n:'Số góc',dx:'Lệch X',dy:'Lệch Y',angle:'Xoay',left:'Trái',right:'Phải',top:'Trên',bottom:'Dưới',rise:'Độ vồng',span:'Rộng vòm',
+ slot:'Cao nan',extra:'Cắt sâu thêm',hem_width:'Rộng hèm',hem_depth:'Sâu hèm',offset:'Cách cạnh',offset2:'Cách cạnh 2'};
+function readable(msg){let key=null;
+ const out=String(msg).replace(/\b([a-z][a-z0-9_]*)(?=:| ngoài khoảng)/g,m=>{if(!KEY_LABEL[m])return m;key=key||m;return KEY_LABEL[m];}).replace(/(\d)\.(\d)/g,'$1,$2');
+ return [out,key];}
+function finish(d){
  const forSave=savingNow;savingNow=false;
- if(d.ok===false)savedText((forSave?'Chưa lưu: ':'')+(d.message||'lỗi'),'error');else if(!dirty&&/lưu/i.test(d.message||''))savedText('✓ Đã lưu '+new Date().toLocaleTimeString('vi-VN'));
- $('status').textContent=d.message||'';$('status').className='status'+(d.ok===false?' error':'');}};
+ if(d.ok===false){const [text,key]=readable(d.message||'lỗi');d.message=text;
+  const boxes=key?document.querySelectorAll('#form input[data-key="'+key+'"]'):[];if(boxes.length===1)boxes[0].classList.add('bad');
+  savedText((forSave?'Chưa lưu: ':'')+text,'error');}else if(!dirty&&(forSave||/lưu/i.test(d.message||'')))savedText('✓ Đã lưu '+new Date().toLocaleTimeString('vi-VN'));
+ $('status').textContent=d.message||'';$('status').className='status'+(d.ok===false?' error':'');}
 // New template = a copy of the selected one, named "MẪU MỚI", name box ready to type.
 $('add').onclick=()=>{const t=tpl();focusName=true;call('add',t?JSON.stringify(Object.assign({},t,{name:kind==='hole'?'LỖ MỚI':kind==='door'?'CÁNH MỚI':'MẪU MỚI'})):'');};
 $('copy').onclick=()=>{if(current){focusName=true;call('duplicate',current);}};
 $('del').onclick=()=>{if(current)call('delete',current);};
-$('save_btn').onclick=()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(save,0);};
+$('filter').addEventListener('input',()=>{filterText=$('filter').value;renderList();});
+$('filter').addEventListener('keydown',e=>{if(e.key==='Escape'){$('filter').value='';filterText='';renderList();}else if(e.key==='Enter'){e.preventDefault();const b=$('list').querySelector('button');if(b)b.click();}});
+function saveNow(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(()=>{savingNow=false;save();},0);}
+$('save_btn').onclick=saveNow;
 // Apply / draw with the values on screen (saved first), never older ones.
 $('use').onclick=()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(()=>{const t=tpl();if(!t)return;if(document.querySelector('#form input.bad')){savedText('Có ô số chưa đúng (ô viền đỏ) — sửa rồi áp dụng.','error');return;}dirty=false;call('use_now',JSON.stringify(t));},0);};
 $('reset').onclick=()=>call('reset_doors');
+// The list of grooves on the cabinet: open as last time (open the first time).
+$('marks_box').open=memo.get('marks_open',true);$('marks_box').addEventListener('toggle',()=>memo.set('marks_open',$('marks_box').open));
 document.addEventListener('DOMContentLoaded',()=>call('ready'));
-// Rãnh nhanh: Tab / ← → pressed while this box has the focus (not typing in a
-// field) change the groove direction, as in the tool.
-document.addEventListener('keydown',e=>{if(kind!=='groove'||!['Tab','ArrowLeft','ArrowRight'].includes(e.key))return;
+document.addEventListener('keydown',e=>{
+ // Ctrl+S: save now.
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='s'||e.key==='S')){e.preventDefault();saveNow();return;}
+ // Rãnh nhanh: Tab / ← → pressed while this box has the focus (not typing in a
+ // field) change the groove direction, as in the tool.
+ if(kind!=='groove'||!['Tab','ArrowLeft','ArrowRight'].includes(e.key))return;
  const a=document.activeElement;if(a&&['INPUT','SELECT','TEXTAREA'].includes(a.tagName))return;
  e.preventDefault();const order=[null,'ngang','doc'];const i=order.indexOf(grooveDir);grooveDir=order[(i+(e.key==='ArrowLeft'?2:1))%3];
  call('set_direction',grooveDir||'');const s=document.getElementById('groove_dir');if(s)s.value=grooveDir||'';});

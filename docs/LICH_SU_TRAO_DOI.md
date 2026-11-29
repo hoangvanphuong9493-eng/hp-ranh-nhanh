@@ -1,6 +1,6 @@
 # HP Rãnh Nhanh — tóm tắt quá trình làm việc
 
-Tài liệu này tóm tắt cuộc trao đổi phát triển plugin (từ bản 1.0 đến 1.6.5), để lần sau có thể tiếp tục từ đây mà không cần đọc lại toàn bộ cuộc trò chuyện. Chi tiết từng bản nằm trong `hp_parametric_cabinet/README.md`.
+Tài liệu này tóm tắt cuộc trao đổi phát triển plugin (từ bản 1.0 đến 1.6.6), để lần sau có thể tiếp tục từ đây mà không cần đọc lại toàn bộ cuộc trò chuyện. Chi tiết từng bản nằm trong `hp_parametric_cabinet/README.md`.
 
 ## Plugin làm gì
 
@@ -34,6 +34,7 @@ Plugin SketchUp chạy trên tủ OneClick (và từ 1.6.2 trên cả tấm vẽ
 | 1.6.3 | Điểm chấm làm sai khung bao | Điểm giữ nhóm đặt ở giữa và ẩn |
 | 1.6.4 | Đổi kích thước tủ vẽ tay mất rãnh | Nhóm dữ liệu ra gốc mô hình; tìm lại tấm theo tên + vị trí |
 | 1.6.5 | Explode làm mất / không nhận rãnh | Tự nhận lại rãnh từ chính các nhóm rãnh; nhận tấm OneClick sau explode; ẩn nhóm dữ liệu |
+| 1.6.6 | Hộp Cài đặt khó dùng, phải lăn nhiều; số ngoài khoảng vẫn báo "Đã lưu" | Xếp ô theo nhóm, Enter / ↑↓ / phép tính, tóm tắt + tìm mẫu; gửi dữ liệu tĩnh một lần, làm mới một lần; báo lỗi đúng ô |
 
 ## Việc còn để ngỏ
 
@@ -46,6 +47,7 @@ Plugin SketchUp chạy trên tủ OneClick (và từ 1.6.2 trên cả tấm vẽ
 ```
 ruby -Itest/mock test/plugin_test.rb   # các bài kiểm tra
 ruby -Itest/mock test/smoke.rb         # rà soát diện rộng mọi mẫu
+node test/ui/ui_test.js                # hộp Cài đặt trong Chromium (19 bài)
 ```
 
 Đóng gói `.rbz`: nén `hp_parametric_cabinet.rb` và thư mục `hp_parametric_cabinet/` (không kèm `test/`).
