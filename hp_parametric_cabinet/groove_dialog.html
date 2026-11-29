@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HP Rãnh / Lỗ / Cánh</title>
+<style>
+:root{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#1f2a33;background:#f3f5f8;--blue:#2563eb;--line:#dde3ea;--red:#d00243}
+*{box-sizing:border-box}body{margin:0}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom:none;background:#eef1f5;border-radius:6px 6px 0 0;padding:7px 14px;cursor:pointer;color:#45515c}
+.tabs button.active{background:#fff;color:var(--blue);border-color:var(--blue)}
+.wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;padding:0 10px 10px;height:calc(100vh - 44px)}
+aside,.panel{overflow:auto;min-height:0}
+.panel{padding-top:0}
+aside,.panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
+.tools{display:flex;gap:6px;margin-bottom:8px}
+.tools button{font:inherit;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:5px;padding:6px 8px;cursor:pointer}
+.tools .add{background:var(--blue);color:#fff;flex:1;font-weight:600}
+.hint{font-size:11.5px;color:#6b7783;margin:0 0 8px;line-height:1.4}
+.list{display:flex;flex-direction:column;gap:6px}
+.list{gap:4px}.list button{font:inherit;text-align:left;background:#fff;border:1px solid var(--line);border-radius:5px;padding:6px 8px;cursor:pointer;font-weight:600;color:#26313b}
+.list button:hover{border-color:var(--blue)}
+.list button.active{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:#f2f6ff}
+.list .def{font-weight:400;color:#7a8590;font-size:11px;margin-left:4px}
+#form{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));column-gap:18px;align-items:start}
+#form>*:not(.row),#form>.row.wide{grid-column:1/-1}
+.row{display:grid;grid-template-columns:128px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
+.row>span{text-align:right}
+input[type=text],select{font:inherit;width:100%;height:29px;border:1px solid var(--line);border-radius:5px;padding:4px 8px;background:#fff}
+input.bad{border-color:var(--red);background:#fff4f6}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);margin:0}
+.ends{display:grid;grid-template-columns:repeat(3,auto minmax(0,1fr));gap:6px 8px;align-items:center}.ends span{font-size:12px;color:#45515c}
+.note{font-size:11.5px;color:#6b7783;margin:0 0 8px;line-height:1.4}
+.savebar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:flex-end;background:#fff;padding:8px 0;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.savebar .saved{margin-right:auto;font-size:12px;color:#177d4b}.savebar .saved.dirty{color:#b26a00}.savebar .saved.error{color:#b02a25}
+.savebar button,.actions button{font:inherit;border:1px solid var(--blue);border-radius:5px;padding:6px 10px;cursor:pointer;background:#fff;color:var(--blue)}
+.savebar .primary,.actions .primary{background:var(--blue);color:#fff;font-weight:600}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin:6px 0 4px}
+table.items{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:12px}
+table.items th{font-weight:600;color:#45515c;text-align:left;padding:3px 3px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.items td{padding:3px}
+table.items input,table.items select{height:28px;padding:2px 5px;min-width:44px}
+table.items td:first-child select{min-width:118px}
+table.items td:nth-child(2) select{min-width:104px}
+table.items button{font:inherit;border:1px solid #e5b4b2;background:#fff;color:#b02a25;border-radius:4px;padding:2px 7px;cursor:pointer}
+.itembar{display:flex;gap:6px;margin-bottom:8px}.itembar button,.itembar select{font:inherit;height:30px;border:1px solid var(--blue);border-radius:5px;background:#fff;color:var(--blue);padding:2px 8px;cursor:pointer}
+.itembar select{flex:1;color:#26313b;border-color:var(--line)}
+.card{border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:0 0 6px;background:#fbfcfd}.card.closed{padding-bottom:6px}.card.closed .cardhead{margin-bottom:0}
+.cardhead .fold{border:none;background:none;color:var(--blue);padding:0 4px;font-size:14px}.cardhead .sum{flex:2;font-size:11.5px;color:#6b7783;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cardhead{display:flex;gap:6px;align-items:center;margin-bottom:6px}.cardhead select{flex:1;height:28px;min-width:0}.cardhead button{font:inherit;border:1px solid #e5b4b2;background:#fff;color:#b02a25;border-radius:4px;padding:2px 8px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:4px 8px}.grid.machining{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.cell{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:#45515c;min-width:0}.cell input,.cell select{height:26px;padding:2px 6px}
+.subhead{font-weight:600;margin:6px 0 3px;color:#45515c;font-size:12px}
+details.more{margin:6px 0 2px}details.more>summary{cursor:pointer;color:#2563eb;font-size:12px;padding:3px 0}details.more[open]>summary{margin-bottom:6px}
+.preview.door{flex-direction:column;align-items:center;margin:0}.preview.door svg{height:300px;max-width:100%}
+.doorwrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:start}.doorside{position:sticky;top:50px}
+@media (max-width:860px){.doorwrap{grid-template-columns:1fr}.doorside{position:static;order:-1}.preview.door svg{height:220px}}
+.pvsize{display:flex;gap:6px;align-items:center;font-size:12px;color:#45515c;margin-bottom:4px}.pvsize input{width:64px;height:26px}
+.legend{font-size:11px;color:#45515c;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;margin-top:4px}.legend .k{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:3px;vertical-align:-2px}
+.k.hole{background:#3c4650}.k.band{background:rgba(245,140,20,.7)}.k.pocket{background:rgba(208,2,67,.35)}.k.line{background:#d00243;height:3px}
+.cell .made{font-size:11px;color:#177d4b}
+.checkcell{display:flex;gap:6px;align-items:center;height:28px}
+.preview{display:flex;justify-content:center;background:#f7f8fa;border:1px solid var(--line);border-radius:6px;margin:0 0 10px;padding:6px}
+.preview svg{width:100%;max-width:420px;height:200px}
+details.marks{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}details.marks>summary{font-weight:600;cursor:pointer;margin-bottom:6px}
+.mark{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12px}.mark span{flex:1;min-width:0}.mark input{width:66px;height:28px}
+.mark button{font:inherit;border:1px solid #e5b4b2;background:#fff;color:#b02a25;border-radius:4px;padding:2px 8px;cursor:pointer}
+.mark .missing{color:#b02a25}
+.status{font-size:12px;min-height:18px;color:#45515c;margin-top:6px}.status.error{color:#b02a25}
+.muted{color:#7a8590;font-size:12px}
+</style>
+</head>
+<body>
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+ <aside>
+  <div class="tools"><button class="add" id="add" title="Mẫu mới, chép thông số mẫu đang chọn">＋ Thêm</button><button id="copy" title="Nhân bản">⧉</button><button id="del" title="Xóa mẫu">🗑</button></div>
+  <div class="hint" id="pick_hint">Bấm vào một mẫu là dùng ngay.</div>
+  <div class="list" id="list"></div>
+ </aside>
+ <div class="panel">
+  <div class="savebar"><span class="saved" id="saved"></span><button class="primary" id="save_btn">💾 Lưu thông số</button><button id="use">Dùng mẫu này</button><button id="reset" title="Bỏ biên dạng, lấp lỗ: cánh trở về như OneClick tạo">↺ Khôi phục cánh</button></div>
+  <div id="form"></div>
+  <div id="status" class="status" role="status"></div>
+  <details class="marks" id="marks_box"><summary id="marks_title">Rãnh / lỗ trên tủ đang chọn</summary><div id="marks"></div></details>
+ </div>
+</div>
+<script>
+'use strict';
+const KINDS=[['groove','Rãnh nhanh'],['hole','Lỗ nhanh'],['shape','Rãnh tùy chỉnh'],['door','Cánh biên dạng']];
+const USE={groove:'Vẽ rãnh bằng mẫu này',hole:'Vẽ lỗ bằng mẫu này',shape:'Đặt rãnh tùy chỉnh',door:'Áp dụng cho cánh đang chọn'};
+const PICK={groove:'Bấm vào một mẫu là dùng ngay: rê lên mặt tấm và bấm. Tab: rãnh Ngang / Dọc / Tự động.',hole:'Bấm vào một mẫu là dùng ngay: bấm lên mặt tấm.',shape:'Bấm vào một mẫu là dùng ngay: bấm lên mặt tấm để đặt biên dạng (Tab xoay 90°).',door:'Chọn các cánh trong mô hình, rồi bấm vào một mẫu là áp dụng ngay. Chưa chọn cánh: bấm mẫu rồi bấm vào từng cánh.'};
+let templates=[],current=null,cuts=[],holeCuts=[],marks=[],names={},target=null,focusName=false,kind='groove';
+let profileTypes={},elementTypes={},samples={},art={},dirty=false,grooveDir=null;
+const $=id=>document.getElementById(id);
+const ENDS=[['m_left','Trái'],['m_bottom','Dưới'],['m_front','Trước'],['m_right','Phải'],['m_top','Trên'],['m_back','Sau']];
+const EDGE={'0,false':'trái','0,true':'phải','1,false':'trước','1,true':'sau','2,false':'dưới','2,true':'trên'};
+function call(n,...a){if(window.sketchup)window.sketchup[n](...a);}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+// Numbers: "16,8" and "16.8" both work.
+function num(v){const s=String(v).trim().replace(',','.');if(s==='')return NaN;const x=Number(s);return isFinite(x)?x:NaN;}
+function selectAll(i){let fresh=false;i.addEventListener('focus',()=>{fresh=true;try{i.select();}catch(e){}});i.addEventListener('mouseup',e=>{if(fresh){e.preventDefault();fresh=false;}});i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur();}});}
+function mine(){return templates.filter(t=>(t.kind||'groove')===kind);}
+function tpl(){return templates.find(t=>t.id===current);}
+function savedText(text,cls){const s=$('saved');s.textContent=text;s.className='saved'+(cls?' '+cls:'');}
+// Every change is saved at once (also when leaving the box); the button saves too.
+// savingNow: the next answer is for a save ("Chưa lưu: …" only then).
+let savingNow=false;
+function save(){const t=tpl();if(!t)return;const bad=document.querySelector('#form input.bad');if(bad){savedText('Có ô số chưa đúng (ô viền đỏ) — sửa rồi lưu.','error');return;}dirty=false;savingNow=true;savedText('Đang lưu…');call('save',JSON.stringify(t));}
+function touched(){dirty=true;savedText('● Chưa lưu','dirty');}
+function row(label,input){const r=el('label',undefined,'row');r.appendChild(el('span',label));r.appendChild(input);return r;}
+function text(t,key){const i=el('input');i.type='text';i.value=t[key]??'';selectAll(i);i.addEventListener('input',touched);i.addEventListener('change',()=>{t[key]=i.value.trim();save();});return i;}
+function numberIn(obj,key,after){const i=el('input');i.type='text';i.inputMode='decimal';i.value=obj[key]??0;selectAll(i);
+ i.addEventListener('input',()=>{i.classList.toggle('bad',isNaN(num(i.value)));touched();});
+ i.addEventListener('change',()=>{const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}i.classList.remove('bad');obj[key]=x;if(after)after();save();});return i;}
+function number(t,key){return numberIn(t,key);}
+function check(t,key){const i=el('input');i.type='checkbox';i.checked=!!t[key];i.addEventListener('change',()=>{t[key]=i.checked;save();});const w=el('div');w.appendChild(i);return w;}
+function selectIn(obj,key,options,after){const s=el('select');Object.entries(options).forEach(([v,label])=>{const o=el('option',label);o.value=v;s.appendChild(o);});s.value=obj[key];s.onchange=()=>{obj[key]=s.value;if(after)after();save();};return s;}
+function cutSelect(t,list){const o={};list.forEach(c=>o[c]=c);return selectIn(t,'cut',o);}
+function renderTabs(){const b=$('tabs');b.replaceChildren();KINDS.forEach(([k,label])=>{const x=el('button',label);x.className=k===kind?'active':'';x.onclick=()=>{if(kind===k)return;kind=k;current=(mine().find(t=>t.default)||mine()[0]||{}).id;call('tab',k);render();};b.appendChild(x);});}
+function renderList(){const l=$('list');l.replaceChildren();mine().forEach(t=>{const b=el('button',t.name);if(t.default)b.appendChild(el('span','mặc định','def'));b.className=t.id===current?'active':'';
+ // Picking a template uses it right away.
+ b.onclick=()=>{current=t.id;call('select',t.id);render();};l.appendChild(b);});}
+function machining(f,t){
+ f.appendChild(row('Tên dao',text(t,'tool')));
+ f.appendChild(row('Kiểu đường cắt',cutSelect(t,cuts)));
+ f.appendChild(row('Đường kính dao',number(t,'cutter')));
+ f.appendChild(row('Độ sâu cắt',number(t,'depth')));
+ f.appendChild(row('Số lượt cắt',number(t,'passes')));
+}
+function renderForm(){
+ const f=$('form');f.replaceChildren();const t=tpl();if(!t){f.appendChild(el('div','Chưa có mẫu.','muted'));return;}
+ const nameInput=text(t,'name');nameInput.id='tpl_name';f.appendChild(row('Tên',nameInput));
+ f.appendChild(row('Mặc định',check(t,'default')));
+ if(t.kind==='hole')return renderHole(f,t);
+ if(t.kind==='shape')return renderShape(f,t);
+ if(t.kind==='door')return renderDoor(f,t);
+ // How the groove runs while drawing (not part of the template): also Tab, ← →, n/d/t + Enter, right-click.
+ const dir=el('select');dir.id='groove_dir';[['','Tự động (theo cạnh gần nhất)'],['ngang','Ngang'],['doc','Dọc']].forEach(([v,l])=>{const o=el('option',l);o.value=v;dir.appendChild(o);});
+ dir.value=grooveDir||'';dir.onchange=()=>{grooveDir=dir.value||null;call('set_direction',dir.value);};
+ const dr=row('Hướng rãnh khi vẽ',dir);dr.classList.add('wide');f.appendChild(dr);
+ f.appendChild(row('Tính vào chi phí',check(t,'cost')));
+ machining(f,t);
+ f.appendChild(row('Rộng rãnh (0 = bằng dao)',number(t,'width')));
+ const ends=el('div',undefined,'ends');ENDS.forEach(([key,label])=>{ends.appendChild(el('span',label));const i=number(t,key);i.title='Chừa đầu '+label.toLowerCase()+' (mm). Âm = bào lố ra ngoài tấm';ends.appendChild(i);});
+ const er=row('Chừa đầu rãnh (mm)',ends);er.classList.add('wide');er.querySelector('span').style.alignSelf='start';f.appendChild(er);
+ f.appendChild(el('div','Chừa đầu: rãnh ngang theo Trái/Phải, rãnh đứng theo Dưới/Trên, rãnh theo chiều sâu theo Trước/Sau. Số âm (vd -3) = dao bào lố ra ngoài cạnh tấm.','note'));
+ const wire=check(t,'wire');wire.querySelector('input').addEventListener('change',()=>renderForm());f.appendChild(row('Tạo đường soi dây',wire));
+ if(t.wire){
+  f.appendChild(row('Tên (layer) soi dây',text(t,'wire_name')));
+  f.appendChild(row('Cao (rộng) soi dây',number(t,'wire_width')));
+  f.appendChild(row('Sâu soi dây',number(t,'wire_depth')));
+  if(!t.wire_side)t.wire_side='auto';
+  f.appendChild(row('Soi dây đi về',selectIn(t,'wire_side',{auto:'Tự động (phía gần chỗ bấm)',left:'Bên trái rãnh LED',right:'Bên phải rãnh LED',same:'Phía sau / mép xa (kiểu cũ)'})));
+  f.appendChild(el('div','Soi dây nằm trên hồi, mép dưới bằng mặt dưới của đợt: lắp đợt vào là che kín. Rãnh LED dọc trên hồi → soi dây ở đợt gần điểm bấm nhất, từ rãnh LED ra hết hồi phía sau. Rãnh LED ngang dưới đợt → soi dây trên hồi trái / phải (Tự động: hồi gần chỗ bấm). Rãnh LED dọc trên hậu → từ rãnh LED sang mép trái / phải tấm hậu. Khi vẽ: Tab đổi Tự động / Ngang / Dọc để làm rãnh LED nằm ngang ở giữa tấm. Không đặt được soi dây thì rãnh LED vẫn được tạo (có báo). Soi dây đi theo rãnh LED: tủ đổi cỡ, đợt dời chỗ, sửa hay xóa rãnh LED thì soi dây tự theo.','note'));
+ }
+}
+// Like OneClick "Lỗ tùy biến".
+function renderHole(f,t){
+ f.appendChild(row('Số lượng',number(t,'count')));
+ f.appendChild(row('Khoảng cách tâm',number(t,'pitch')));
+ f.appendChild(row('Đường kính',number(t,'diameter')));
+ f.appendChild(row('Số dao',text(t,'tool')));
+ f.appendChild(row('Độ sâu cắt',number(t,'depth')));
+ f.appendChild(row('Số lần xuống dao',number(t,'passes')));
+ f.appendChild(row('Kiểu đường cắt',cutSelect(t,holeCuts)));
+ f.appendChild(row('Tính vào chi phí',check(t,'cost')));
+ f.appendChild(el('div','Số lượng 1: bấm một lần là một lỗ. Từ 2: bấm điểm 1, rê đến điểm 2, bấm — lỗ chia đều (gõ số lỗ rồi Enter khi rê). Chuột bắt đường gióng, cạnh, điểm giữa; tâm lỗ đặt đúng điểm bắt.','note'));
+}
+// Outline helpers, the same as profiles.rb (for the preview only).
+function rrect(u0,v0,u1,v1,r){if(r<=1e-6)return[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];r=Math.min(r,(u1-u0)/2,(v1-v0)/2);const pts=[];[[u1-r,v0+r,-90],[u1-r,v1-r,0],[u0+r,v1-r,90],[u0+r,v0+r,180]].forEach(([cu,cv,s])=>{for(let i=0;i<=8;i++){const a=(s+90*i/8)*Math.PI/180;pts.push([cu+r*Math.cos(a),cv+r*Math.sin(a)]);}});return pts;}
+function profilePts(p){const w=+p.w,h=+p.h;let pts;
+ if(p.type==='art')pts=(art[p.art]||[]).map(([u,v])=>[u*w/100,v*h/100]);
+ else if(p.type==='circle'){pts=[];for(let i=0;i<32;i++){const a=2*Math.PI*i/32;pts.push([w/2*Math.cos(a),w/2*Math.sin(a)]);}}
+ else if(p.type==='polygon'){pts=[];for(let i=0;i<p.n;i++){const a=2*Math.PI*i/p.n+Math.PI/2;pts.push([w/2*Math.cos(a),w/2*Math.sin(a)]);}}
+ else if(p.type==='slot')pts=rrect(-w/2,-h/2,w/2,h/2,Math.min(w,h)/2);else pts=rrect(-w/2,-h/2,w/2,h/2,+p.r||0);
+ const a=(+p.angle||0)*Math.PI/180;return pts.map(([u,v])=>[u*Math.cos(a)-v*Math.sin(a)+(+p.dx||0),u*Math.sin(a)+v*Math.cos(a)+(+p.dy||0)]);}
+function arch(u0,v0,u1,v1,rise){if(rise<=1e-6)return[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];const half=(u1-u0)/2,R=(half*half+rise*rise)/(2*rise),cu=u0+half,cv=v1-R,st=Math.atan2(v1-rise-cv,half);const top=[];for(let i=0;i<=24;i++){const a=st+(Math.PI-2*st)*i/24;top.push([cu+R*Math.cos(a),cv+R*Math.sin(a)]);}return[[u0,v0],[u1,v0],[u1,v1-rise],...top,[u0,v1-rise]];}
+function cathedral(u0,v0,u1,v1,rise,span){const width=u1-u0;span=(+span||0)<=0?width*0.6:Math.min(+span,width);const top=v1-rise;if(rise<=1e-6)return[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+ const half=span/2,R=(half*half+rise*rise)/(2*rise),cu=u0+width/2,cv=v1-R,st=Math.atan2(top-cv,half);const arc=[];for(let i=0;i<=24;i++){const a=st+(Math.PI-2*st)*i/24;arc.push([cu+R*Math.cos(a),cv+R*Math.sin(a)]);}
+ return[[u0,v0],[u1,v0],[u1,top],[cu+half,top],...arc,[cu-half,top],[u0,top]];}
+// Ô kính (same as profiles.rb glass_paths).
+function cornerRect(u0,v0,u1,v1,radii){const most=Math.min((u1-u0)/2,(v1-v0)/2);const [bl,br,tr,tl]=radii.map(r=>Math.max(0,Math.min(+r||0,most)));const pts=[];
+ [[u1-br,v0+br,-90,br,u1,v0],[u1-tr,v1-tr,0,tr,u1,v1],[u0+tl,v1-tl,90,tl,u0,v1],[u0+bl,v0+bl,180,bl,u0,v0]].forEach(([cu,cv,s,r,pu,pv])=>{if(r<=1e-6)pts.push([pu,pv]);else for(let i=0;i<=8;i++){const a=(s+90*i/8)*Math.PI/180;pts.push([cu+r*Math.cos(a),cv+r*Math.sin(a)]);}});return pts;}
+function archedOpening(u0,v0,u1,v1,rise,bl,br){const half=(u1-u0)/2;rise=(+rise||0)<=0?half:+rise;rise=Math.min(rise,v1-v0-1);
+ const low=cornerRect(u0,v0,u1,v1,[bl,br,0,0]).filter(([,v])=>v<=v0+Math.max(bl,br)+1e-6),mid=(u0+u1)/2;const bottom=[...low.filter(([u])=>u<mid),...low.filter(([u])=>u>=mid)];const R=(half*half+rise*rise)/(2*rise),cu=u0+half,cv=v1-R,st=Math.atan2(v1-rise-cv,half);
+ const top=[];for(let i=0;i<=24;i++){const a=st+(Math.PI-2*st)*i/24;top.push([cu+R*Math.cos(a),cv+R*Math.sin(a)]);}return[...bottom,[u1,v1-rise],...top,[u0,v1-rise]];}
+// Hướng vòm: laid out "up" on the turned door, then turned back (as profiles.rb).
+const TURNED={down:[['right','left','bottom','top'],['r_tr','r_tl','r_bl','r_br']],right:[['top','bottom','right','left'],['r_tl','r_bl','r_br','r_tr']],left:[['bottom','top','left','right'],['r_br','r_tr','r_tl','r_bl']]};
+function orientOf(e){return['glass','arch','cathedral'].includes(e.type)&&TURNED[e.orient]?e.orient:'up';}
+function turned(e,W,H,f){const o=orientOf(e);const [sides,corners]=TURNED[o];const c=Object.assign({},e,{orient:'up'});
+ ['left','right','top','bottom'].forEach((k,i)=>c[k]=e[sides[i]]);['r_bl','r_br','r_tr','r_tl'].forEach((k,i)=>{const v=e[corners[i]];if(v===undefined||v===null||v==='')delete c[k];else c[k]=v;});
+ const side=o==='left'||o==='right';const back=o==='down'?(u,v)=>[W-u,H-v]:o==='right'?(u,v)=>[v,H-u]:(u,v)=>[W-v,u];
+ return f(c,side?H:W,side?W:H).map(([pts,cl])=>[pts.map(([u,v])=>back(u,v)),cl]);}
+function glassPaths(e,W,H){if(orientOf(e)!=='up')return turned(e,W,H,glassPaths);const u0=+e.left,u1=W-e.right,v0=+e.bottom,v1=H-e.top;if(u1-u0<=1||v1-v0<=1)return[];
+ const r=k=>(e[k]===undefined||e[k]===null||e[k]==='')?(+e.r||0):+e[k];const radii=[r('r_bl'),r('r_br'),r('r_tr'),r('r_tl')];const arched=e.top_shape==='arch';
+ const out=[[arched?archedOpening(u0,v0,u1,v1,e.rise,radii[0],radii[1]):cornerRect(u0,v0,u1,v1,radii),true]];
+ if(e.hem!==false){const w=+e.hem_width||10;let hem;
+  if(e.hem_mode==='square')hem=cornerRect(u0-w,v0-w,u1+w,v1+w,[0,0,0,0]);
+  else if(arched){const half=(u1-u0)/2;let rise=(+e.rise||0)<=0?half:Math.min(+e.rise,v1-v0-1);const R=(half*half+rise*rise)/(2*rise),c=v1-R,wide=half+w,far=R+w;const sh=far>=wide?c+Math.sqrt(far*far-wide*wide):v1+w;hem=archedOpening(u0-w,v0-w,u1+w,v1+w,v1+w-sh,radii[0]>0?radii[0]+w:0,radii[1]>0?radii[1]+w:0);}
+  else hem=cornerRect(u0-w,v0-w,u1+w,v1+w,radii.map(x=>x>0?x+w:0));out.push([hem,true]);}
+ return out;}
+function elementPaths(e,W,H){if(orientOf(e)!=='up')return turned(e,W,H,elementPaths);const out=[];const u0=+e.left,u1=W-e.right,v0=+e.bottom,v1=H-e.top;if(u1-u0<=1||v1-v0<=1)return out;
+ if(e.type==='glass')return glassPaths(e,W,H);
+ if(e.type==='cathedral')out.push([cathedral(u0,v0,u1,v1,Math.min(+e.rise,v1-v0-1),e.span),true]);
+ else if(e.type==='louver'){const n=Math.max(1,+e.count|0),slot=Math.min(+e.slot||10,(v1-v0)/n);for(let k=0;k<n;k++){const vc=n===1?(v0+v1)/2:v0+slot/2+(v1-v0-slot)*k/(n-1);out.push([rrect(u0,vc-slot/2,u1,vc+slot/2,slot/2),true]);}}
+ else return doorPaths([e],W,H);return out;}
+function doorPaths(els,W,H){const out=[];els.forEach(e=>{const u0=+e.left,u1=W-e.right,v0=+e.bottom,v1=H-e.top;if(u1-u0<=1||v1-v0<=1)return;
+ if(e.type==='cathedral'||e.type==='louver'||e.type==='glass'||orientOf(e)!=='up'){out.push(...elementPaths(e,W,H));return;}
+ if(e.type==='frame')out.push([rrect(u0,v0,u1,v1,+e.r||0),true]);else if(e.type==='arch')out.push([arch(u0,v0,u1,v1,Math.min(+e.rise,v1-v0-1)),true]);
+ else if(e.type==='cross'){out.push([[[u0,v0],[u1,v1]],false]);out.push([[[u0,v1],[u1,v0]],false]);}
+ else{const n=Math.max(1,+e.count|0);for(let k=0;k<n;k++){if(e.dir==='v'){const u=n===1?(u0+u1)/2:u0+(u1-u0)*k/(n-1);out.push([[[u,v0],[u,v1]],false]);}else{const v=n===1?(v0+v1)/2:v0+(v1-v0)*k/(n-1);out.push([[[u0,v],[u1,v]],false]);}}}});return out;}
+function svgPreview(paths,box){const NS='http://www.w3.org/2000/svg';const pts=paths.flatMap(p=>p[0]).concat(box||[]);if(!pts.length)return el('div','—','muted');
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const pad=Math.max(x1-x0,y1-y0)*0.06+2;
+ const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`${x0-pad} ${-(y1+pad)} ${x1-x0+2*pad} ${y1-y0+2*pad}`);
+ if(box){const r=document.createElementNS(NS,'polygon');r.setAttribute('points',box.map(([u,v])=>u+','+(-v)).join(' '));r.setAttribute('fill','#efe2c6');r.setAttribute('stroke','#7a6a4a');r.setAttribute('vector-effect','non-scaling-stroke');s.appendChild(r);}
+ paths.forEach(([p,closed])=>{const e=document.createElementNS(NS,closed?'polygon':'polyline');e.setAttribute('points',p.map(([u,v])=>u+','+(-v)).join(' '));e.setAttribute('fill',closed&&!box?'rgba(208,2,67,.18)':'none');e.setAttribute('stroke','#d00243');e.setAttribute('stroke-width','2');e.setAttribute('vector-effect','non-scaling-stroke');s.appendChild(e);});
+ const w=el('div',undefined,'preview');w.appendChild(s);return w;}
+// Rãnh tùy chỉnh: several outlines, each with its size, corner radius, sides, offset and angle.
+function renderShape(f,t){
+ const holder=el('div');f.appendChild(holder);
+ const draw=()=>{holder.replaceChildren(svgPreview(t.profiles.map(p=>[profilePts(p),true])));};draw();
+ const bar=el('div',undefined,'itembar');const add=el('button','＋ Thêm biên dạng');add.onclick=()=>{t.profiles.push({type:'rect',w:100,h:40,r:0,n:6,dx:0,dy:0,angle:0,art:Object.keys(art)[0]});save();renderForm();};
+ const smp=el('select');smp.appendChild(el('option','Thêm biên dạng mẫu…'));Object.keys(samples).forEach(k=>{const o=el('option',k);o.value=k;smp.appendChild(o);});
+ smp.onchange=()=>{const list=samples[smp.value];if(list){list.forEach(p=>t.profiles.push(Object.assign({type:'rect',w:100,h:40,r:0,n:6,dx:0,dy:0,angle:0},p)));save();renderForm();}};
+ bar.appendChild(add);bar.appendChild(smp);f.appendChild(bar);
+ const tb=el('table',undefined,'items');const hr=el('tr');['Loại','Hình','Rộng','Cao','Bán kính góc','Số góc','Lệch X','Lệch Y','Xoay°',''].forEach(h=>hr.appendChild(el('th',h)));tb.appendChild(hr);
+ const artNames={};Object.keys(art).forEach(n=>artNames[n]=n);
+ t.profiles.forEach((p,i)=>{const r=el('tr');const c=x=>{const td=el('td');td.appendChild(x);r.appendChild(td);};
+  c(selectIn(p,'type',profileTypes,()=>{if(p.type==='art'&&!p.art)p.art=Object.keys(art)[0];draw();renderForm();}));
+  if(!p.art)p.art=Object.keys(art)[0];const pic=selectIn(p,'art',artNames,draw);pic.disabled=p.type!=='art';c(pic);
+  ['w','h','r','n','dx','dy','angle'].forEach(k=>{const inp=numberIn(p,k,draw);if((k==='h'&&['circle','polygon'].includes(p.type))||(k==='r'&&p.type!=='rect')||(k==='n'&&p.type!=='polygon'))inp.disabled=true;c(inp);});
+  const x=el('button','✕');x.title='Bỏ biên dạng';x.onclick=()=>{if(t.profiles.length<2)return;t.profiles.splice(i,1);save();renderForm();};c(x);tb.appendChild(r);});
+ f.appendChild(tb);
+ f.appendChild(el('div','Rộng/Cao: kích thước biên dạng (Tròn, Đa giác: Rộng = đường kính). Lệch X/Y: tâm biên dạng so với điểm bấm. Mỗi biên dạng là một hốc khi xuất HP Gcode. Hình mẫu (con vật, mặt trăng, ngôi sao…): chọn ở cột Hình, Rộng × Cao là khung bao của hình.','note'));
+ f.appendChild(row('Tính vào chi phí',check(t,'cost')));
+ machining(f,t);
+}
+// Cánh biên dạng: each element is a card — its shape (measured from the door
+// edges) and its own face, layer and machining (empty = the template's).
+function optNumber(obj,key,placeholder){const i=el('input');i.type='text';i.inputMode='decimal';i.placeholder=placeholder;i.value=obj[key]??'';selectAll(i);
+ i.addEventListener('input',()=>{i.classList.toggle('bad',i.value.trim()!==''&&isNaN(num(i.value)));touched();});
+ i.addEventListener('change',()=>{if(i.value.trim()===''){delete obj[key];i.classList.remove('bad');save();return;}const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}i.classList.remove('bad');obj[key]=x;save();});return i;}
+function optText(obj,key,placeholder){const i=el('input');i.type='text';i.placeholder=placeholder;i.value=obj[key]??'';selectAll(i);i.addEventListener('input',touched);
+ i.addEventListener('change',()=>{const v=i.value.trim();if(v)obj[key]=v;else delete obj[key];save();});return i;}
+const SHOW={glass:['r','top_shape','rise','orient'],frame:['r'],arch:['rise','orient'],cathedral:['rise','span','orient'],lines:['dir','count'],louver:['count','slot'],cross:[]};
+const FIELD={r_tl:'Bo trên trái',r_tr:'Bo trên phải',r_bl:'Bo dưới trái',r_br:'Bo dưới phải',top_shape:'Đỉnh ô kính',orient:'Hướng vòm',extra:'Cắt sâu thêm (xuyên)',r:'Bo góc',rise:'Độ vồng',span:'Rộng vòm (0 = 60%)',count:'Số đường / nan',slot:'Cao nan',dir:'Hướng'};
+function field(label,input){const w=el('label',undefined,'cell');w.appendChild(el('span',label));w.appendChild(input);return w;}
+// Door preview: openings cut through (dark), rebate bands (orange), pockets
+// (pink), lines (red), on a door of the size typed above it.
+let previewW=450,previewH=700;
+function doorPreview(t,W,H){const NS='http://www.w3.org/2000/svg';const s=document.createElementNS(NS,'svg');const pad=20;
+ s.setAttribute('viewBox',`${-pad} ${-(H+pad)} ${W+2*pad} ${H+2*pad}`);
+ const poly=(pts,attrs)=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',pts.map(r=>'M'+r.map(([u,v])=>u+','+(-v)).join('L')+'Z').join(''));e.setAttribute('fill-rule','evenodd');e.setAttribute('vector-effect','non-scaling-stroke');Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));s.appendChild(e);};
+ poly([[[0,0],[W,0],[W,H],[0,H]]],{fill:'#efe2c6',stroke:'#7a6a4a','stroke-width':1.5});
+ t.elements.forEach(e=>{
+  if(e.type==='glass'){const g=glassPaths(e,W,H);if(!g.length)return;if(g[1])poly([g[1][0],g[0][0]],{fill:'rgba(245,140,20,.55)',stroke:'#c26a00','stroke-width':1});poly([g[0][0]],{fill:'#3c4650',stroke:'#1f262c','stroke-width':1.5});return;}
+  const cut=e.cut||t.cut;const paths=elementPaths(e,W,H);
+  paths.forEach(([pts,closed])=>{if(closed&&cut==='Phay hốc')poly([pts],{fill:'rgba(208,2,67,.25)',stroke:'#d00243','stroke-width':1.5});
+   else{const l=document.createElementNS(NS,closed?'polygon':'polyline');l.setAttribute('points',pts.map(([u,v])=>u+','+(-v)).join(' '));l.setAttribute('fill','none');l.setAttribute('stroke','#d00243');l.setAttribute('stroke-width','2');l.setAttribute('vector-effect','non-scaling-stroke');s.appendChild(l);}});});
+ return s;}
+// Layer / Tên dao / Kiểu cắt / Đường kính dao / Độ sâu / Số lượt / Mặt of a
+// door element (keys: where each value is kept on it). Every value is shown
+// filled in; the layer made is "HP " + its name.
+function machiningGrid(e,keys,base,through,draw,faceDefault){
+ Object.entries(base).forEach(([k,v])=>{if(e[keys[k]]===undefined&&v!==null&&v!==undefined)e[keys[k]]=v;});
+ if(e[keys.face]===undefined)e[keys.face]=faceDefault||'out';
+ const g=el('div',undefined,'grid machining');
+ const layer=el('input');layer.type='text';layer.value=e[keys.layer]??'';selectAll(layer);
+ const made=el('span','→ layer HP '+(e[keys.layer]||''),'made');
+ layer.addEventListener('input',()=>{made.textContent='→ layer HP '+layer.value.trim();touched();});
+ layer.addEventListener('change',()=>{const v=layer.value.trim();if(!v){layer.classList.add('bad');return;}layer.classList.remove('bad');e[keys.layer]=v;save();});
+ const lc=field('Tên layer',layer);lc.appendChild(made);g.appendChild(lc);
+ const tool=el('input');tool.type='text';tool.value=e[keys.tool]??'';selectAll(tool);tool.addEventListener('input',touched);
+ tool.addEventListener('change',()=>{const v=tool.value.trim();if(!v){tool.classList.add('bad');return;}tool.classList.remove('bad');e[keys.tool]=v;save();});
+ g.appendChild(field('Tên dao (số dao)',tool));
+ const co={};cuts.forEach(c=>co[c]=c);const cut=selectIn(e,keys.cut,co,draw);g.appendChild(field('Kiểu đường cắt',cut));
+ g.appendChild(field('Đường kính dao',numberIn(e,keys.cutter)));
+ g.appendChild(field('Độ sâu cắt',through?optNumber(e,keys.depth,'xuyên (dày + '+(e.extra??0.3)+')'):numberIn(e,keys.depth)));
+ g.appendChild(field('Số lượt cắt',numberIn(e,keys.passes)));
+ g.appendChild(field('Mặt',selectIn(e,keys.face,{out:'Mặt ngoài',in:'Mặt trong'})));
+ return g;}
+function details(summary,content,open){const d=el('details',undefined,'more');if(open)d.open=true;d.appendChild(el('summary',summary));d.appendChild(content);return d;}
+// Cards folded by the user (template id:index → true = open).
+const cardOpen={};
+function renderDoor(f,t){
+ // Cards on the left, the preview kept in view on the right.
+ const wrap=el('div',undefined,'doorwrap');const main=el('div');const side=el('div',undefined,'doorside');wrap.append(main,side);f.appendChild(wrap);
+ // Preview with a door size the user can change (not saved).
+ const pv=el('div',undefined,'preview door');const holder=el('div');
+ const size=el('div',undefined,'pvsize');const wi=el('input');wi.type='text';wi.value=previewW;const hi=el('input');hi.type='text';hi.value=previewH;
+ [wi,hi].forEach(i=>{selectAll(i);i.addEventListener('change',()=>{const w=num(wi.value),h=num(hi.value);if(w>50&&h>50){previewW=w;previewH=h;draw();}});});
+ size.append(el('span','Cánh'),wi,el('span','×'),hi,el('span','mm'));
+ const legend=el('div',undefined,'legend');legend.innerHTML='<i class="k hole"></i>Đục thủng <i class="k band"></i>Hèm kính <i class="k pocket"></i>Phay hốc <i class="k line"></i>Đường soi';
+ const draw=()=>{holder.replaceChildren(doorPreview(t,previewW,previewH));};draw();
+ pv.append(size,holder,legend);side.appendChild(pv);
+ const bar=el('div',undefined,'itembar');
+ const add=el('button','＋ Thêm biên dạng');add.onclick=()=>{t.elements.push({type:'frame',left:80,right:80,top:80,bottom:80,r:0,rise:80,span:0,count:3,slot:10,dir:'h',face:'out'});save();renderForm();};
+ const addGlass=el('button','＋ Thêm ô kính');addGlass.onclick=()=>{t.elements.push({type:'glass',left:70,right:70,top:70,bottom:70,r:0,rise:0,top_shape:'rect',extra:0.3,hem:true,hem_mode:'offset',hem_width:10,hem_depth:8,hem_face:'in',face:'out'});save();renderForm();};
+ bar.append(add,addGlass);main.appendChild(bar);
+ t.elements.forEach((e,i)=>{const card=el('div',undefined,'card');
+  const head=el('div',undefined,'cardhead');head.appendChild(el('b',(i+1)+'.'));head.appendChild(selectIn(e,'type',elementTypes,()=>{if(e.type==='glass'){e.layer='CẮT KÍNH';e.cut='Phay biên trong';delete e.depth;}else if(e.layer==='CẮT KÍNH'){e.layer=t.name;e.cut=t.cut;e.depth=t.depth;}draw();renderForm();}));
+  const key=t.id+':'+i;const open=cardOpen[key]??(t.elements.length<=2||i===0);
+  const fold=el('button',open?'▾':'▸','fold');fold.title=open?'Thu gọn':'Mở';fold.onclick=()=>{cardOpen[key]=!open;renderForm();};head.insertBefore(fold,head.firstChild);
+  const glass=e.type==='glass';
+  if(!open){head.appendChild(el('span','Trái '+e.left+' · Phải '+e.right+' · Trên '+e.top+' · Dưới '+e.bottom+' · layer HP '+(e.layer||(glass?'CẮT KÍNH':t.name)),'sum'));card.classList.add('closed');}
+  const x=el('button','✕');x.title='Bỏ biên dạng';x.onclick=()=>{if(t.elements.length<2)return;t.elements.splice(i,1);save();renderForm();};head.appendChild(x);card.appendChild(head);
+  if(!open){main.appendChild(card);return;}
+  card.appendChild(el('div',glass?'Ô kính (đục thủng cánh) — cách cạnh cánh':'Vị trí — cách cạnh cánh','subhead'));
+  const g=el('div',undefined,'grid');
+  [['left','Trái'],['right','Phải'],['top','Trên'],['bottom','Dưới']].forEach(([k,l])=>g.appendChild(field(l,numberIn(e,k,draw))));
+  (SHOW[e.type]||[]).filter(k=>!/^r_/.test(k)).forEach(k=>{let input;
+   if(k==='dir')input=selectIn(e,'dir',{h:'Ngang',v:'Dọc'},draw);
+   else if(k==='top_shape')input=selectIn(e,'top_shape',{rect:'Vuông / bo góc',arch:'Vòm'},()=>{draw();renderForm();});
+   else if(k==='orient'){if(!e.orient)e.orient='up';input=selectIn(e,'orient',{up:'Vòm ở trên',down:'Vòm ở dưới',left:'Vòm bên trái',right:'Vòm bên phải'},draw);if(glass&&e.top_shape!=='arch')input.disabled=true;}
+   else input=numberIn(e,k,draw);
+   if(k==='rise'&&glass){input.placeholder='0 = nửa tròn';if(e.top_shape!=='arch')input.disabled=true;}
+   g.appendChild(field(FIELD[k],input));});
+  // Ô kính: each corner its own radius (empty = Bo góc).
+  if(glass)['r_tl','r_tr','r_bl','r_br'].forEach(k=>{const inp=optNumber(e,k,'= '+(e.r||0));inp.title='Để trống = bo góc chung';inp.addEventListener('change',draw);g.appendChild(field(FIELD[k],inp));});
+  card.appendChild(g);
+  // Machining of this element, shown like Rãnh nhanh: layer, tool, cut,
+  // cutter, depth, passes, face (an ô kính is cut right through).
+  card.appendChild(el('div',glass?'Gia công đục thủng':'Gia công','subhead'));
+  card.appendChild(machiningGrid(e,{layer:'layer',tool:'tool',cut:'cut',cutter:'cutter',depth:'depth',passes:'passes',face:'face'},
+   {layer:glass?'CẮT KÍNH':t.name,tool:t.tool,cut:glass?'Phay biên trong':t.cut,cutter:t.cutter,depth:glass?null:t.depth,passes:t.passes},glass,draw));
+  if(glass)card.lastChild.appendChild(field('Cắt sâu thêm (mm)',numberIn(e,'extra')));
+  if(glass){
+   // Hèm kính: a band from the edge of the opening, as wide as set — following
+   // the opening (offset) or with square corners.
+   const hs=el('div',undefined,'subhead');const on=el('input');on.type='checkbox';on.checked=e.hem!==false;on.onchange=()=>{e.hem=on.checked;draw();save();renderForm();};
+   const lab=el('label',undefined,'checkcell');lab.append(on,el('span','Hèm kính'));hs.appendChild(lab);card.appendChild(hs);
+   if(e.hem!==false){
+    const hm=machiningGrid(e,{layer:'hem_layer',tool:'hem_tool',cut:'hem_cut',cutter:'hem_cutter',depth:'hem_depth',passes:'hem_passes',face:'hem_face'},
+     {layer:'HÈM KÍNH',tool:t.tool,cut:'Phay hốc',cutter:t.cutter,depth:8,passes:1},false,draw,'in');
+    hm.insertBefore(field('Rộng hèm (từ mép lỗ)',numberIn(e,'hem_width',draw)),hm.firstChild);
+    hm.insertBefore(field('Kiểu hèm',selectIn(e,'hem_mode',{offset:'Theo hình ô kính',square:'Góc vuông'},draw)),hm.firstChild);
+    card.appendChild(hm);
+   }
+  }
+  main.appendChild(card);});
+ main.appendChild(el('div','Trái/Phải/Trên/Dưới tính từ cạnh cánh, biên dạng tự theo mọi cỡ cánh. Sửa thông số: chỉ các cánh đang chọn đổi theo (cánh khác giữ nguyên). ↺ Khôi phục cánh: bỏ biên dạng, lấp lỗ, cánh như OneClick tạo.','note'));
+ main.appendChild(details('Thông số chung (cho biên dạng mới thêm)',(()=>{const w=el('div');w.appendChild(row('Tính vào chi phí',check(t,'cost')));machining(w,t);return w;})(),false));
+}
+function renderMarks(){
+ const m=$('marks');m.replaceChildren();
+ $('marks_title').textContent=target?'Rãnh / lỗ / cánh trên tủ '+(target.name||'')+' ('+marks.length+')':'Rãnh / lỗ / cánh trên tủ đang chọn';
+ if(!target){m.appendChild(el('div','Chọn một tủ OneClick để xem và sửa các rãnh, lỗ, biên dạng đã tạo.','muted'));return;}
+ if(!marks.length){m.appendChild(el('div','Tủ này chưa có rãnh, lỗ hay biên dạng.','muted'));return;}
+ m.appendChild(el('div','Xóa: bấm ✕ ở đây, hoặc chọn nhóm trong tấm rồi bấm Delete / chuột phải › HP: Xóa rãnh/lỗ đã chọn.','muted'));
+ const label={hole:'Lỗ ',shape:'Tùy chỉnh ',door:'Cánh '};
+ marks.forEach(g=>{const r=el('div',undefined,'mark');const name=names[g.part];
+  const where=g.kind==='door'?'':' · cách cạnh '+EDGE[g.edge.join(',')]+(g.edge2?' và '+EDGE[g.edge2.join(',')]:'');
+  r.appendChild(el('span',(label[g.kind]||'')+g.name+' · '+(name||g.part+' (tấm không còn)')+where,name?'':'missing'));
+  if(g.wire_of){const r2=r;r2.firstChild.textContent+=' (theo rãnh LED '+g.wire_of+')';}
+  const keys=g.wire_of?[['depth','sâu']]:g.kind==='door'?[['depth','sâu']]:g.edge2?[['offset','cách cạnh 1'],['offset2','cách cạnh 2'],['depth','sâu']]:[['offset','cách cạnh'],['width','rộng (0 = dao)'],['depth','sâu']];
+  keys.forEach(([key,title])=>{const i=el('input');i.type='text';i.inputMode='decimal';i.value=g[key];i.title=title+' (mm)';selectAll(i);i.onchange=()=>{const x=num(i.value);if(isNaN(x)){i.classList.add('bad');return;}g[key]=x;call('save_marks',JSON.stringify(marks));};r.appendChild(i);});
+  const x=el('button','✕');x.onclick=()=>{marks=marks.filter(v=>v!==g);call('save_marks',JSON.stringify(marks));};r.appendChild(x);m.appendChild(r);});
+}
+function render(){renderTabs();$('use').textContent=USE[kind];$('reset').style.display=kind==='door'?'':'none';$('pick_hint').textContent=PICK[kind];renderList();renderForm();renderMarks();}
+window.HPGroove={load(d){
+ // While typing, keep the template object the inputs are bound to: the next
+ // change must be saved together with the earlier ones (1.3.0 lost them).
+ const typingNow=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#form');
+ const editing=typingNow?tpl():null;
+ templates=d.templates;
+ if(editing){const i=templates.findIndex(t=>t.id===editing.id);if(i>=0)templates[i]=editing;}
+ cuts=d.cuts;holeCuts=d.hole_cuts||[];grooveDir=d.direction??null;marks=d.marks||[];names=d.part_names||{};target=d.target;
+ profileTypes=d.profile_types||profileTypes;elementTypes=d.element_types||elementTypes;samples=d.samples||samples;art=d.art||art;
+ const kindBefore=kind;kind=d.kind||kind;
+ const before=current;
+ // The plugin knows which template is selected (also right after Thêm / Nhân bản).
+ if(d.current&&templates.some(t=>t.id===d.current))current=d.current;
+ if(!mine().some(t=>t.id===current))current=mine()[0]&&mine()[0].id;
+ const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#form');
+ if(typing&&before===current&&kindBefore===kind&&!focusName){renderTabs();renderList();renderMarks();}else render();
+ if(focusName){focusName=false;const n=$('tpl_name');if(n){n.focus();n.select();}}
+ const forSave=savingNow;savingNow=false;
+ if(d.ok===false)savedText((forSave?'Chưa lưu: ':'')+(d.message||'lỗi'),'error');else if(!dirty&&/lưu/i.test(d.message||''))savedText('✓ Đã lưu '+new Date().toLocaleTimeString('vi-VN'));
+ $('status').textContent=d.message||'';$('status').className='status'+(d.ok===false?' error':'');}};
+// New template = a copy of the selected one, named "MẪU MỚI", name box ready to type.
+$('add').onclick=()=>{const t=tpl();focusName=true;call('add',t?JSON.stringify(Object.assign({},t,{name:kind==='hole'?'LỖ MỚI':kind==='door'?'CÁNH MỚI':'MẪU MỚI'})):'');};
+$('copy').onclick=()=>{if(current){focusName=true;call('duplicate',current);}};
+$('del').onclick=()=>{if(current)call('delete',current);};
+$('save_btn').onclick=()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(save,0);};
+// Apply / draw with the values on screen (saved first), never older ones.
+$('use').onclick=()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(()=>{const t=tpl();if(!t)return;if(document.querySelector('#form input.bad')){savedText('Có ô số chưa đúng (ô viền đỏ) — sửa rồi áp dụng.','error');return;}dirty=false;call('use_now',JSON.stringify(t));},0);};
+$('reset').onclick=()=>call('reset_doors');
+document.addEventListener('DOMContentLoaded',()=>call('ready'));
+// Rãnh nhanh: Tab / ← → pressed while this box has the focus (not typing in a
+// field) change the groove direction, as in the tool.
+document.addEventListener('keydown',e=>{if(kind!=='groove'||!['Tab','ArrowLeft','ArrowRight'].includes(e.key))return;
+ const a=document.activeElement;if(a&&['INPUT','SELECT','TEXTAREA'].includes(a.tagName))return;
+ e.preventDefault();const order=[null,'ngang','doc'];const i=order.indexOf(grooveDir);grooveDir=order[(i+(e.key==='ArrowLeft'?2:1))%3];
+ call('set_direction',grooveDir||'');const s=document.getElementById('groove_dir');if(s)s.value=grooveDir||'';});
+</script>
+</body>
+</html>
