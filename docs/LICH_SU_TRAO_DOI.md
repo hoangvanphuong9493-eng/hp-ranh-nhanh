@@ -18,6 +18,7 @@ Plugin SketchUp chạy trên tủ OneClick (và từ 1.6.2 trên cả tấm vẽ
 - Không ghi dữ liệu vào `fuji_dict` của đối tượng OneClick; dữ liệu của plugin nằm trong nhóm "HP Rãnh tự do" (ẩn) và trong từng nhóm rãnh.
 - Chạy được trên SketchUp 2021–2026: cú pháp Ruby 2.7, chạy thật trên Ruby 3.2 (SketchUp 2026).
 - Phần đang ổn định thì không sửa; mỗi lỗi sửa kèm bài kiểm tra tái hiện đúng lỗi đó.
+- Trước khi gửi bản mới: chạy `ruby test/so_sanh/so_sanh.rb <commit bản trước>`; mọi chỗ khác bản trước phải đúng là chỗ cố ý sửa (1.6.6 so với 1.6.5: chỉ khác lời báo khi lưu số ngoài khoảng).
 - Trả lời người dùng bằng tiếng Việt.
 
 ## Các lỗi lớn đã gặp và cách sửa
@@ -48,6 +49,7 @@ Plugin SketchUp chạy trên tủ OneClick (và từ 1.6.2 trên cả tấm vẽ
 ruby -Itest/mock test/plugin_test.rb   # các bài kiểm tra
 ruby -Itest/mock test/smoke.rb         # rà soát diện rộng mọi mẫu
 node test/ui/ui_test.js                # hộp Cài đặt trong Chromium (19 bài)
+ruby test/so_sanh/so_sanh.rb 8d5374a  # so với bản 1.6.5: chỉ in chỗ khác nhau
 ```
 
 Đóng gói `.rbz`: nén `hp_parametric_cabinet.rb` và thư mục `hp_parametric_cabinet/` (không kèm `test/`).
