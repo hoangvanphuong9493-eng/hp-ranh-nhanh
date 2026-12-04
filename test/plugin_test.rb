@@ -24,7 +24,7 @@ class PluginTest < Minitest::Test
     PC.instance_variable_set(:@pending, false)
     PC.instance_variable_set(:@deferred, false)
     PC::GrooveUI.kind = 'groove'
-    %w[groove_offset hole_offset groove_direction groove_template hole_template shape_template door_template].each do |k|
+    %w[groove_offset hole_offset groove_direction groove_drag groove_template hole_template shape_template door_template].each do |k|
       Sketchup.write_default('HP_ParametricCabinet', k, nil)
     end
     PC::GrooveUI.changed!
@@ -620,6 +620,351 @@ class PluginTest < Minitest::Test
     faces = door.entities.grep(Sketchup::Face)
     assert_equal 6, faces.size
     assert faces.all? { |f| f.loops.size == 1 }
+  end
+
+  # ============================================ co kéo / dời rãnh bằng tay (1.6.7)
+
+  # Rãnh LED trên tấm nóc: chạy theo X (0–700), cách cạnh trước 30, rộng 5.
+  def led_on_top
+    frame = build_frame
+    use_template('RÃNH LED')
+    click('groove', [300, -470, 900], [0, 0, -1])
+    g, board = grooves(frame).first
+    [frame, g, board]
+  end
+
+  # Khoảng X / Y (mm, trong tủ) của mặt rãnh đang vẽ.
+  def groove_span(frame)
+    g, board = grooves(frame).first
+    pts = face_mm(g, board.transformation * g.transformation)
+    [pts.map(&:first).minmax, pts.map { |p| p[1] }.minmax]
+  end
+
+  def test_groove_scaled_shorter_is_kept
+    frame, g, = led_on_top
+    # Scale từ đầu trái: dài còn một nửa.
+    g.transformation = Geom::Transformation.scaling(0.5, 1, 1) * g.transformation
+    commit!
+    m = marks_of(frame).first
+    assert_equal [0.0, 350.0], [m['m_left'], m['m_right']]
+    assert_equal [[0.0, 350.0], [-470.0, -465.0]], groove_span(frame)
+  end
+
+  def test_groove_moved_along_is_kept
+    frame, g, = led_on_top
+    g.transformation = Geom::Transformation.scaling(0.5, 1, 1) * g.transformation
+    commit!
+    g, = grooves(frame).first
+    g.transform!(Geom::Transformation.translation([100.mm, 0, 0]))
+    commit!
+    m = marks_of(frame).first
+    assert_equal [100.0, 250.0], [m['m_left'], m['m_right']]
+    assert_equal 30.0, m['offset']
+    assert_equal [[100.0, 450.0], [-470.0, -465.0]], groove_span(frame)
+  end
+
+  def test_groove_moved_across_still_works
+    frame, g, = led_on_top
+    g.transform!(Geom::Transformation.translation([0, 20.mm, 0]))
+    commit!
+    m = marks_of(frame).first
+    assert_equal [50.0, 0.0, 0.0, 0], m.values_at('offset', 'm_left', 'm_right', 'width')
+  end
+
+  def test_groove_edge_dragged_inside_group_is_kept
+    frame, g, board = led_on_top
+    # Mở nhóm rãnh, kéo cạnh đầu phải vào 100 mm và cạnh đầu trái vào 50 mm.
+    face = g.entities.grep(Sketchup::Face).first
+    pts = face.points.map { |p| x = p.x * 25.4; Geom::Point3d.new((x < 1 ? 50 : 600).mm, p.y, p.z) }
+    face.erase!
+    g.entities.add_face(pts)
+    commit!
+    m = marks_of(frame).first
+    assert_equal [50.0, 100.0], [m['m_left'], m['m_right']]
+    assert_equal [[50.0, 600.0], [-470.0, -465.0]], groove_span(frame)
+    refute_nil board
+  end
+
+  def test_groove_widened_keeps_new_width
+    frame, g, = led_on_top
+    # Kéo rộng: mép sau từ 35 ra 45 (rộng 15).
+    face = g.entities.grep(Sketchup::Face).first
+    pts = face.points.map { |p| y = p.y * 25.4; Geom::Point3d.new(p.x, (y > -468 ? -455 : y).mm, p.z) }
+    face.erase!
+    g.entities.add_face(pts)
+    commit!
+    m = marks_of(frame).first
+    assert_equal [30.0, 15.0], m.values_at('offset', 'width')
+  end
+
+  def test_groove_stretched_then_cabinet_wider
+    frame, g, = led_on_top
+    g.transformation = Geom::Transformation.scaling(0.5, 1, 1) * g.transformation
+    commit!
+    frame.entities.clear!
+    build_frame(200, frame)
+    commit!
+    # Chừa đầu giữ nguyên: đầu trái 0, đầu phải 350 → tấm 900 thì rãnh 0–550.
+    assert_equal [[0.0, 550.0], [-470.0, -465.0]], groove_span(frame)
+  end
+
+  def test_groove_turned_90_degrees
+    frame, g, = led_on_top
+    g.transformation = Geom::Transformation.scaling(0.2, 1, 1) * g.transformation # dài 140
+    commit!
+    g, = grooves(frame).first
+    # Xoay 90° quanh tâm rãnh (70; -467.5): rãnh chạy theo chiều sâu tủ.
+    g.transform!(Geom::Transformation.rotation([70.mm, -467.5.mm, 0], [0, 0, 1], Math::PI / 2))
+    commit!
+    m = marks_of(frame).first
+    # Cạnh tham chiếu: cạnh trái (gần hơn), chừa đầu theo chiều sâu tủ.
+    assert_equal [[0, false], 67.5, -37.5, 370.5], m.values_at('edge', 'offset', 'm_front', 'm_back')
+    span = groove_span(frame)
+    assert_equal [67.5, 72.5], span[0]
+    assert_equal [-537.5, -397.5], span[1].map { |v| v.round(1) } # lố ra trước tấm 37,5 (chừa đầu âm)
+  end
+
+  def test_groove_bent_out_of_rectangle_goes_back
+    frame, g, = led_on_top
+    face = g.entities.grep(Sketchup::Face).first
+    pts = face.points.each_with_index.map { |p, i| i.zero? ? Geom::Point3d.new(p.x + 40.mm, p.y, p.z) : p }
+    face.erase!
+    g.entities.add_face(pts)
+    commit!
+    m = marks_of(frame).first
+    assert_equal [0.0, 0.0, 30.0], m.values_at('m_left', 'm_right', 'offset')
+    assert_equal [[0.0, 700.0], [-470.0, -465.0]], groove_span(frame)
+  end
+
+  def test_groove_copied_along_becomes_new_mark
+    frame, g, board = led_on_top
+    g.transformation = Geom::Transformation.scaling(0.5, 1, 1) * g.transformation
+    commit!
+    g, board = grooves(frame).first
+    copy = board.entities.add_group.share_definition_of(g)
+    g.attrs.each { |d, h| h.each { |k, v| copy.set_attribute(d, k, v) } }
+    copy.transformation = Geom::Transformation.translation([350.mm, 0, 0]) * g.transformation
+    commit!
+    list = marks_of(frame)
+    assert_equal [[0.0, 350.0], [350.0, 0.0]], list.map { |m| [m['m_left'], m['m_right']] }
+  end
+
+  def test_old_overlay_not_redrawn_for_nothing
+    frame, g, = led_on_top
+    overlay = PC::OcMarks.overlay_for(frame)
+    overlay.delete_attribute(PC::DICT, 'shapes') # vẽ bằng bản cũ
+    commit!
+    assert grooves(frame).first[0].equal?(g), 'không vẽ lại khi không có gì đổi'
+  end
+
+  def test_led_stretched_wire_follows
+    frame = build_frame
+    use_template('RÃNH LED + SOI DÂY')
+    click('groove', [300, -300, 300], [0, 0, 1])
+    led = grooves(frame).find { |c, _| JSON.parse(c.get_attribute(PC::DICT, 'free_groove'))['wire_of'].nil? }[0]
+    led.transformation = Geom::Transformation.scaling(0.5, 1, 1) * led.transformation
+    commit!
+    list = marks_of(frame)
+    assert_equal 2, list.size
+    assert_equal list[0]['id'], list[1]['wire_of']
+    assert_operator list[0]['m_right'], :>, 300
+  end
+
+  def test_table_edit_after_drawing_is_kept
+    frame, = led_on_top
+    overlay = PC::OcMarks.overlay_for(frame)
+    PC::OcMarks.update(overlay, marks_of(frame).map { |m| m.merge('offset' => 40, 'm_left' => 100) })
+    commit!
+    assert_equal [40.0, 100.0], marks_of(frame).first.values_at('offset', 'm_left')
+    assert_equal [[100.0, 700.0], [-460.0, -455.0]], groove_span(frame)
+  end
+
+  def test_hand_edit_not_yet_taken_in_plus_table_edit
+    frame, g, = led_on_top
+    overlay = PC::OcMarks.overlay_for(frame)
+    # Co ngắn bằng tay, chưa kịp ghi nhận thì sửa độ sâu trong bảng: giữ cả hai.
+    g.transformation = Geom::Transformation.scaling(0.5, 1, 1) * g.transformation
+    PC::OcMarks.update(overlay, marks_of(frame).map { |m| m.merge('depth' => 9) })
+    m = marks_of(frame).first
+    assert_equal [9.0, 0.0, 350.0, 30.0], m.values_at('depth', 'm_left', 'm_right', 'offset')
+  end
+
+  # ===================================================== kéo rãnh (1.6.7)
+
+  def drag_tool(direction = nil)
+    PC::GrooveTool.drag = true
+    PC::GrooveTool.direction = direction
+    tool = PC::GrooveTool.new('groove')
+    model.select_tool(tool)
+    tool
+  end
+
+  # Chuột trên tấm nóc tại (x, y) mm, nhìn từ trên xuống; px: điểm ảnh.
+  def top(x, y)
+    ray([x, y, 900], [0, 0, -1])
+  end
+
+  def press(tool, x, y, px)
+    v = top(x, y)
+    tool.onMouseMove(0, px, 10, v)
+    tool.onLButtonDown(0, px, 10, v)
+  end
+
+  def test_drag_groove_between_two_points
+    frame = build_frame
+    use_template('RÃNH LED')
+    tool = drag_tool
+    press(tool, 100, -470, 10)
+    tool.onLButtonUp(0, 10, 10, top(100, -470)) # thả tại chỗ: chờ điểm cuối
+    assert_empty grooves(frame)
+    tool.onMouseMove(0, 200, 10, top(400.4, -460)) # lệch ngang một chút: vẫn chạy theo X
+    assert_equal [0, 100, 400], tool.instance_variable_get(:@hit)[:range]
+    assert_equal '300', Sketchup.vcb_value
+    tool.onLButtonDown(0, 200, 10, top(400.4, -460))
+    m = marks_of(frame).first
+    assert_equal [[1, false], 30.0, 100.0, 300.0], m.values_at('edge', 'offset', 'm_left', 'm_right')
+    assert_equal [[100.0, 400.0], [-470.0, -465.0]], groove_span(frame)
+    assert_nil tool.instance_variable_get(:@drag)
+    # Rãnh tiếp theo: lại bấm điểm đầu.
+    press(tool, 200, -300, 10)
+    assert_equal 1, marks_of(frame).size
+  end
+
+  def test_drag_press_move_release
+    frame = build_frame
+    use_template('RÃNH LED')
+    tool = drag_tool
+    press(tool, 50, -470, 10)
+    tool.onMouseMove(0, 120, 10, top(650, -470))
+    tool.onLButtonUp(0, 120, 10, top(650, -470))
+    m = marks_of(frame).first
+    assert_equal [50.0, 50.0], m.values_at('m_left', 'm_right')
+  end
+
+  def test_drag_typed_length_and_leftward
+    frame = build_frame
+    use_template('RÃNH LED')
+    tool = drag_tool
+    press(tool, 100, -470, 10)
+    tool.onMouseMove(0, 100, 10, top(300, -470))
+    tool.onUserText('250', nil)
+    assert_equal [100.0, 350.0], marks_of(frame).first.values_at('m_left', 'm_right')
+    # Kéo sang trái, gõ chiều dài.
+    press(tool, 500, -300, 10)
+    tool.onMouseMove(0, 5, 10, top(450, -300))
+    tool.onUserText('300 mm', nil)
+    assert_equal [200.0, 200.0], marks_of(frame).last.values_at('m_left', 'm_right')
+    # Sai: kêu, vẫn đang kéo.
+    press(tool, 100, -300, 10)
+    tool.onUserText('abc', nil)
+    refute_nil tool.instance_variable_get(:@drag)
+    assert_equal 2, marks_of(frame).size
+  end
+
+  def test_drag_same_spot_is_whole_board
+    frame = build_frame
+    use_template('RÃNH LED')
+    tool = drag_tool
+    press(tool, 100, -470, 10)
+    tool.onLButtonDown(0, 10, 10, top(100.3, -470))
+    m = marks_of(frame).first
+    assert_equal [0.0, 0.0, 30.0], m.values_at('m_left', 'm_right', 'offset')
+    assert_equal [[0.0, 700.0], [-470.0, -465.0]], groove_span(frame)
+  end
+
+  def test_drag_esc_drops_point_one
+    frame = build_frame
+    use_template('RÃNH LED')
+    tool = drag_tool
+    press(tool, 100, -470, 10)
+    tool.onKeyDown(27, false, 0, top(100, -470))
+    assert_nil tool.instance_variable_get(:@drag)
+    press(tool, 400, -470, 10) # điểm đầu mới, chưa tạo rãnh
+    assert_empty marks_of(frame)
+    tool.onLButtonDown(0, 90, 10, top(600, -470))
+    assert_equal [400.0, 100.0], marks_of(frame).first.values_at('m_left', 'm_right')
+  end
+
+  def test_drag_cancel_drops_point_one
+    frame = build_frame
+    use_template('RÃNH LED')
+    tool = drag_tool
+    press(tool, 100, -470, 10)
+    tool.onCancel(0, top(100, -470))
+    assert_nil tool.instance_variable_get(:@drag)
+    assert_equal 'Cách cạnh · Kéo', Sketchup.vcb_label # không còn "Dài rãnh"
+    press(tool, 300, -470, 10)
+    assert_empty marks_of(frame)
+  end
+
+  def test_drag_follows_direction_and_typed_distance
+    frame = build_frame
+    use_template('RÃNH LED')
+    tool = drag_tool('doc')
+    press(tool, 300, -470, 10)
+    tool.onLButtonDown(0, 90, 10, top(600, -400)) # rê chủ yếu theo X, nhưng Dọc: chạy theo Y
+    m = marks_of(frame).first
+    assert_equal [[0, false], 300.0, 30.0, 373.0], m.values_at('edge', 'offset', 'm_front', 'm_back')
+    # Khoảng cách gõ trước: cách cạnh theo số gõ.
+    PC::GrooveTool.direction = nil
+    tool.onUserText('50', nil)
+    assert_equal 1, marks_of(frame).size, 'chỉ nhớ, chưa tạo'
+    press(tool, 100, -300, 10)
+    tool.onLButtonDown(0, 90, 10, top(300, -300))
+    m = marks_of(frame).last
+    assert_equal [[1, false], 50.0, 100.0, 400.0], m.values_at('edge', 'offset', 'm_left', 'm_right')
+  end
+
+  def test_drag_led_with_wire
+    frame = build_frame
+    use_template('RÃNH LED + SOI DÂY')
+    tool = drag_tool
+    v = ray([200, -300, 300], [0, 0, 1])
+    tool.onMouseMove(0, 10, 10, v)
+    tool.onLButtonDown(0, 10, 10, v)
+    v = ray([500, -300, 300], [0, 0, 1])
+    tool.onMouseMove(0, 90, 10, v)
+    tool.onLButtonDown(0, 90, 10, v)
+    list = marks_of(frame)
+    assert_equal 2, list.size
+    assert_equal list[0]['id'], list[1]['wire_of']
+    assert_operator list[0]['m_left'], :>, 150
+    assert_operator list[0]['m_right'], :>, 150
+  end
+
+  def test_drag_toggle_by_text_menu_and_box
+    tool = PC::GrooveTool.new('groove')
+    model.select_tool(tool)
+    refute PC::GrooveTool.drag?
+    tool.onUserText('k', MockView.new(nil))
+    assert PC::GrooveTool.drag?
+    assert_match(/Kéo rãnh/, Sketchup.status_text)
+    menu = UI::Menu.new('ctx')
+    tool.getMenu(menu, 0, 0, MockView.new(nil))
+    item = menu.items.find { |i| i.is_a?(Array) && i[0].start_with?('Kéo rãnh') }
+    refute_nil item
+    item[1].call
+    refute PC::GrooveTool.drag?
+    PC::GrooveUI.show('groove')
+    dialog = PC::GrooveUI.instance_variable_get(:@dialog)
+    dialog.callbacks['set_drag'].call(nil, 'keo')
+    assert PC::GrooveTool.drag?
+    assert_includes dialog.scripts.last, '"drag":true'
+    dialog.callbacks['set_drag'].call(nil, '')
+    refute PC::GrooveTool.drag?
+    # Lỗ: không có kéo rãnh, bấm như cũ.
+    PC::GrooveTool.drag = true
+    refute PC::GrooveTool.new('hole').send(:drag_mode?)
+  end
+
+  def test_table_lists_groove_ends
+    frame, = led_on_top
+    model.selection.add(frame)
+    marks, = PC::GrooveUI.send(:target_marks, PC::GrooveUI.send(:target))
+    assert_equal %w[m_left m_right], marks.first['_ends']
+    PC::OcMarks.update(PC::OcMarks.overlay_for(frame), marks.map { |m| m.merge('m_left' => 20) })
+    refute marks_of(frame).first.key?('_ends')
+    assert_equal 20.0, marks_of(frame).first['m_left']
   end
 
   def test_sloped_board_groove

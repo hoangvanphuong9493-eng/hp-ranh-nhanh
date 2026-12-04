@@ -646,7 +646,16 @@ module HP
             box = (JSON.parse(found.first.get_attribute(DICT, 'free_groove', '{}'))['panel_box_mm'] rescue nil)
             next unless box && box.flatten.zip(b[:origin] + b[:size]).all? { |x, y| (x.to_f - y.to_f).abs < 0.05 }
             original = found.find { |g| drawn[id] && drawn[id][2] == g.persistent_id } || found.first
+            base = list.find { |m| m['id'] == id }
             found.each do |g|
+              # A groove stretched, moved along or turned by hand (1.6.7): the
+              # mark takes what the hand changed (measured against the mark
+              # the group was drawn from — the list may be newer: Sửa rãnh).
+              edited = base && (hand_edit(b, base, out[index], g) rescue nil)
+              if edited
+                g.equal?(original) ? out[index] = edited : extra << edited
+                next
+              end
               delta = Marks.vec_local(b, Geom::Vector3d.new(*g.transformation.origin.to_a).transform(b[:transform]).to_a.map { |v| v.to_f * 25.4 })
               still = delta.all? { |v| v.abs < 0.01 }
               next if g.equal?(original) && still
@@ -658,6 +667,108 @@ module HP
         end
         extra.each { |m| out << m.merge('id' => Marks.next_id(out)) }
         out
+      end
+
+      # ------------------------------------- rãnh co kéo / dời bằng tay (1.6.7)
+      EDIT_TOL = 0.05 # mm
+
+      # `mark` (the list's) with what the user changed by hand on `group`, a
+      # groove of `base`: nil when nothing was (the group still shows the
+      # mark it was drawn from) or it cannot be taken in.
+      def hand_edit(board, base, mark, group)
+        return nil unless base.fetch('kind', 'groove') == 'groove' && !base['wire_of']
+        drawn = JSON.parse(group.get_attribute(DICT, 'free_groove', '{}')) rescue nil
+        return nil unless drawn.is_a?(Hash) && drawn.fetch('kind', 'groove') == 'groove' && !drawn['wire_of']
+        drawn = Marks.normalize([drawn.reject { |k, _| %w[panel_box_mm element].include?(k) }.merge('id' => base['id'], 'part' => base['part'])]).first
+        edited = edited_groove(board, drawn, group)
+        return nil unless edited
+        changed = edited.reject { |k, v| drawn[k] == v }
+        fresh = Marks.normalize([mark.merge(changed)]).first
+        Marks.shape(board, fresh) # the hand's change on a newer mark must still make a groove
+        fresh
+      rescue ArgumentError
+        edited
+      end
+
+      # The rectangle a groove group shows now, in board coordinates (mm):
+      # { axis => [lo, hi] } for the two face axes. nil when its faces are not
+      # one flat rectangle square to the board (bent, tilted, turned at an angle).
+      def groove_rect(group, board)
+        points = group.entities.grep(Sketchup::Face).flat_map { |f| f.vertices.map(&:position) }
+        return nil if points.size < 4
+        to_frame = board[:transform] * group.transformation
+        local = points.map { |p| Marks.to_local(board, p.transform(to_frame).to_a.map { |v| v.to_f * 25.4 }) }
+        thick = Marks.thickness_axis(board[:size])
+        lo, hi = local.map { |p| p[thick] }.minmax
+        return nil if hi - lo > 0.5
+        u, v = [0, 1, 2] - [thick]
+        rect = { u => local.map { |p| p[u] }.minmax, v => local.map { |p| p[v] }.minmax }
+        return nil if rect.values.any? { |a, b| b - a < 0.1 }
+        on_side = ->(p, ax) { rect[ax].any? { |e| (p[ax] - e).abs < EDIT_TOL } }
+        return nil unless local.all? { |p| on_side.call(p, u) || on_side.call(p, v) }
+        corners = rect[u].product(rect[v])
+        return nil unless corners.all? { |cu, cv| local.any? { |p| (p[u] - cu).abs < EDIT_TOL && (p[v] - cv).abs < EDIT_TOL } }
+        rect
+      end
+
+      # A groove the user stretched, moved or turned a quarter (Move, Scale,
+      # Rotate on its group, or its edges dragged inside it): the mark that
+      # draws what is there now. nil when nothing changed, or when it cannot
+      # be a groove of this board (then the earlier rules apply).
+      def edited_groove(board, m, group)
+        return nil unless m['kind'] == 'groove' && !m['wire_of'] && m['part'] == board[:id]
+        rect = groove_rect(group, board)
+        shape = rect && (Marks.shape(board, m) rescue nil)
+        return nil unless shape && shape[:kind] == 'rect'
+        was = shape[:ranges] # as drawn: the real cut, also past the board edge
+        axis, high = m['edge']
+        along = (was.keys - [axis]).first
+        return nil unless along && rect.key?(axis) && rect.key?(along)
+        same = ->(x, y) { (x - y).abs < EDIT_TOL }
+        return nil if rect.all? { |ax, (a, b)| same.call(a, was[ax][0]) && same.call(b, was[ax][1]) }
+        size = board[:size]
+        span = ->(r) { r[1] - r[0] }
+        low_min = Marks::MARGIN_RANGE[0]
+        out = m.dup
+        turned = !same.call(span.call(rect[axis]), span.call(was[axis])) &&
+                 same.call(span.call(rect[axis]), span.call(was[along])) && same.call(span.call(rect[along]), span.call(was[axis]))
+        if turned
+          # A quarter turn: it runs the other way, from the nearer edge.
+          axis, along = along, axis
+          c0, c1 = rect[axis]
+          high = size[axis] - c1 < c0
+          out['edge'] = [axis, high]
+          out['offset'] = [(high ? size[axis] - c1 : c0).round(1), 0.0].max
+        else
+          c0, c1 = rect[axis]
+          unless same.call(c0, was[axis][0]) && same.call(c1, was[axis][1])
+            # Wider / narrower (else just moved across: a width of 0 = cutter stays 0).
+            out['width'] = (c1 - c0).round(1) unless same.call(c1 - c0, span.call(was[axis]))
+            out['offset'] = [(high ? size[axis] - c1 : c0).round(1), 0.0].max
+          end
+        end
+        # The ends: an end the user did not touch keeps its value.
+        low_key, high_key = Marks::END_KEYS[along]
+        a0, a1 = rect[along]
+        f0, f1 = turned ? [nil, nil] : was[along]
+        out[low_key] = [a0.round(1), low_min].max unless f0 && same.call(a0, f0)
+        out[high_key] = [(size[along] - a1).round(1), low_min].max unless f1 && same.call(a1, f1)
+        fresh = Marks.normalize([out]).first
+        Marks.shape(board, fresh)
+        fresh
+      rescue ArgumentError
+        nil
+      end
+
+      # What the groove groups look like now (place, scale, turn, their own
+      # lines): a groove stretched or moved by hand is taken in at the next
+      # check, before anything else (OneClick resizing the cabinet…) loses it.
+      def shapes_token(list, boxes, overlay)
+        groups = list.filter_map { |m| match(boxes, m) }.map { |b| b[:entity] }.uniq.flat_map { |e| own_grooves(e, overlay) }
+        Digest::SHA1.hexdigest(JSON.generate(groups.map do |g|
+          bb = g.definition.bounds
+          [g.persistent_id, g.transformation.to_a.map { |v| v.to_f.round(6) }, bb.min.to_a.map { |v| v.to_f.round(5) }, bb.max.to_a.map { |v| v.to_f.round(5) }]
+        end))
       end
 
       # The overlay (data) of an HP groove group placed inside a board.
@@ -843,6 +954,7 @@ module HP
         overlay.set_attribute(DICT, 'drawn', JSON.generate(drawn))
         overlay.set_attribute(DICT, 'missing', JSON.generate(missing))
         overlay.set_attribute(DICT, 'signature', signature(frame, list, boxes, overlay))
+        overlay.set_attribute(DICT, 'shapes', shapes_token(list, boxes, overlay))
         missing
       end
 
@@ -1308,7 +1420,12 @@ module HP
           # board's group left inside the cabinet group): redrawn once.
           next true if overlay.get_attribute(DICT, 'anchor') != ANCHOR
           next true if !frame?(frame) && !(overlay.parent.equal?(home(frame)[0]) || overlay.parent.entities.equal?(home(frame)[0]))
-          overlay.get_attribute(DICT, 'signature') != signature(frame, list, panels(frame), overlay)
+          boxes = panels(frame)
+          next true if overlay.get_attribute(DICT, 'signature') != signature(frame, list, boxes, overlay)
+          # A groove stretched / edited inside its group (its place may be the
+          # same). Drawn by an older version (no token): left as it is.
+          shapes = overlay.get_attribute(DICT, 'shapes')
+          !shapes.nil? && shapes != shapes_token(list, boxes, overlay)
         end
       end
 

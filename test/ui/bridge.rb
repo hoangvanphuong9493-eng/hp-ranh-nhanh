@@ -57,7 +57,8 @@ $stdin.each_line do |line|
     # Tests: what the plugin has saved (templates, marks on the cabinet, direction).
     overlay = PC::OcMarks.overlay_for(frame)
     puts JSON.generate([JSON.generate(templates: PC::GrooveUI.store.all, marks: overlay ? PC::OcMarks.marks(overlay) : [],
-                                      direction: PC::GrooveTool.direction, last: dialog.scripts.last.to_s.bytesize)])
+                                      direction: PC::GrooveTool.direction, last: dialog.scripts.last.to_s.bytesize,
+                                      drag: PC::GrooveTool.respond_to?(:drag?) ? PC::GrooveTool.drag? : nil)])
     next
   else
     cb = dialog.callbacks[msg['name']]

@@ -1,6 +1,6 @@
 # HP Rãnh Nhanh — tóm tắt quá trình làm việc
 
-Tài liệu này tóm tắt cuộc trao đổi phát triển plugin (từ bản 1.0 đến 1.6.6), để lần sau có thể tiếp tục từ đây mà không cần đọc lại toàn bộ cuộc trò chuyện. Chi tiết từng bản nằm trong `hp_parametric_cabinet/README.md`.
+Tài liệu này tóm tắt cuộc trao đổi phát triển plugin (từ bản 1.0 đến 1.6.7), để lần sau có thể tiếp tục từ đây mà không cần đọc lại toàn bộ cuộc trò chuyện. Chi tiết từng bản nằm trong `hp_parametric_cabinet/README.md`.
 
 ## Plugin làm gì
 
@@ -18,7 +18,7 @@ Plugin SketchUp chạy trên tủ OneClick (và từ 1.6.2 trên cả tấm vẽ
 - Không ghi dữ liệu vào `fuji_dict` của đối tượng OneClick; dữ liệu của plugin nằm trong nhóm "HP Rãnh tự do" (ẩn) và trong từng nhóm rãnh.
 - Chạy được trên SketchUp 2021–2026: cú pháp Ruby 2.7, chạy thật trên Ruby 3.2 (SketchUp 2026).
 - Phần đang ổn định thì không sửa; mỗi lỗi sửa kèm bài kiểm tra tái hiện đúng lỗi đó.
-- Trước khi gửi bản mới: chạy `ruby test/so_sanh/so_sanh.rb <commit bản trước>`; mọi chỗ khác bản trước phải đúng là chỗ cố ý sửa (1.6.6 so với 1.6.5: chỉ khác lời báo khi lưu số ngoài khoảng).
+- Trước khi gửi bản mới: chạy `ruby test/so_sanh/so_sanh.rb <commit bản trước>`; mọi chỗ khác bản trước phải đúng là chỗ cố ý sửa (1.6.6 so với 1.6.5: chỉ khác lời báo khi lưu số ngoài khoảng; 1.6.7 so với 1.6.6: giống hệt khi bỏ qua dữ liệu mới `HP_BO_QUA="shapes,drag,_ends"`). Chạy thêm bộ kiểm tra của bản trước trên mã mới.
 - Trả lời người dùng bằng tiếng Việt.
 
 ## Các lỗi lớn đã gặp và cách sửa
@@ -36,6 +36,7 @@ Plugin SketchUp chạy trên tủ OneClick (và từ 1.6.2 trên cả tấm vẽ
 | 1.6.4 | Đổi kích thước tủ vẽ tay mất rãnh | Nhóm dữ liệu ra gốc mô hình; tìm lại tấm theo tên + vị trí |
 | 1.6.5 | Explode làm mất / không nhận rãnh | Tự nhận lại rãnh từ chính các nhóm rãnh; nhận tấm OneClick sau explode; ẩn nhóm dữ liệu |
 | 1.6.6 | Hộp Cài đặt khó dùng, phải lăn nhiều; số ngoài khoảng vẫn báo "Đã lưu" | Xếp ô theo nhóm, Enter / ↑↓ / phép tính, tóm tắt + tìm mẫu; gửi dữ liệu tĩnh một lần, làm mới một lần; báo lỗi đúng ô |
+| 1.6.7 | Co kéo / dời rãnh bằng tay bị plugin vẽ lại như cũ; muốn kéo rãnh khi tạo | Đo hình chữ nhật nhóm rãnh, so với chính rãnh lúc vẽ (lưu trong nhóm), chỉ lấy phần sửa tay; dấu hình nhóm rãnh (`shapes`) để nhận ra sửa tay; chế độ Kéo rãnh (2 điểm / nhấn-giữ-thả / gõ chiều dài) |
 
 ## Việc còn để ngỏ
 

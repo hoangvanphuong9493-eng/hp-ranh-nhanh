@@ -93,6 +93,7 @@ table.marks th{text-align:left;font-weight:600;color:#45515c;padding:3px;border-
 table.marks td{padding:3px;vertical-align:middle}
 table.marks .unit{display:inline-block;width:86px}table.marks input{width:100%;height:27px}
 table.marks .missing{color:#b02a25}
+table.marks .endpair{display:flex;gap:4px}
 .status{font-size:12px;min-height:18px;color:#45515c;margin-top:6px}.status.error{color:#b02a25}
 .muted{color:#7a8590;font-size:12px}
 </style>
@@ -120,7 +121,7 @@ const KINDS=[['groove','Rãnh nhanh'],['hole','Lỗ nhanh'],['shape','Rãnh tùy
 const USE={groove:'Vẽ rãnh bằng mẫu này',hole:'Vẽ lỗ bằng mẫu này',shape:'Đặt rãnh tùy chỉnh',door:'Áp dụng cho cánh đang chọn'};
 const PICK={groove:'Bấm vào một mẫu là dùng ngay: rê lên mặt tấm và bấm. Tab: rãnh Ngang / Dọc / Tự động.',hole:'Bấm vào một mẫu là dùng ngay: bấm lên mặt tấm.',shape:'Bấm vào một mẫu là dùng ngay: bấm lên mặt tấm để đặt biên dạng (Tab xoay 90°).',door:'Chọn các cánh trong mô hình, rồi bấm vào một mẫu là áp dụng ngay. Chưa chọn cánh: bấm mẫu rồi bấm vào từng cánh.'};
 let templates=[],current=null,cuts=[],holeCuts=[],marks=[],names={},target=null,focusName=false,kind='groove';
-let profileTypes={},elementTypes={},samples={},art={},dirty=false,grooveDir=null,filterText='',formKey='';
+let profileTypes={},elementTypes={},samples={},art={},dirty=false,grooveDir=null,grooveDrag=false,filterText='',formKey='';
 const $=id=>document.getElementById(id);
 const ENDS=[['m_left','Trái'],['m_bottom','Dưới'],['m_front','Trước'],['m_right','Phải'],['m_top','Trên'],['m_back','Sau']];
 const EDGE={'0,false':'trái','0,true':'phải','1,false':'trước','1,true':'sau','2,false':'dưới','2,true':'trên'};
@@ -208,8 +209,11 @@ function renderForm(){
  // How the groove runs while drawing (not part of the template): also Tab, ← →, n/d/t + Enter, right-click.
  const dir=el('select');dir.id='groove_dir';[['','Tự động (theo cạnh gần nhất)'],['ngang','Ngang'],['doc','Dọc']].forEach(([v,l])=>{const o=el('option',l);o.value=v;dir.appendChild(o);});
  dir.value=grooveDir||'';dir.onchange=()=>{grooveDir=dir.value||null;call('set_direction',dir.value);};
- f.appendChild(section('Rãnh',[row('Rộng rãnh',number(t,'width'),'mm'),row('Độ sâu cắt',number(t,'depth'),'mm'),row('Hướng khi vẽ',dir),
-  el('div','Rộng 0 = bằng đường kính dao. Hướng khi vẽ: cũng đổi được bằng Tab hoặc ← → khi đang vẽ.','note')]));
+ // Cách vẽ: one click = the whole board (as before), or kéo rãnh from point 1 to point 2.
+ const how=el('select');how.id='groove_drag';[['','Bấm 1 lần: hết chiều dài tấm'],['keo','Kéo: bấm điểm đầu → điểm cuối']].forEach(([v,l])=>{const o=el('option',l);o.value=v;how.appendChild(o);});
+ how.value=grooveDrag?'keo':'';how.onchange=()=>{grooveDrag=how.value==='keo';call('set_drag',how.value);};
+ f.appendChild(section('Rãnh',[row('Rộng rãnh',number(t,'width'),'mm'),row('Độ sâu cắt',number(t,'depth'),'mm'),row('Hướng khi vẽ',dir),row('Cách vẽ',how),
+  el('div','Rộng 0 = bằng đường kính dao. Hướng khi vẽ: cũng đổi được bằng Tab hoặc ← → khi đang vẽ. Kéo rãnh: rê theo chiều rãnh, gõ chiều dài + Enter được; cũng bật / tắt bằng gõ k + Enter hoặc chuột phải khi đang vẽ.','note')]));
  machining(f,t);
  // Chừa đầu rãnh: folded while every end is 0.
  const ends=el('div',undefined,'ends');ENDS.forEach(([key,label])=>{ends.appendChild(el('span',label));const i=number(t,key);i.title='Chừa đầu '+label.toLowerCase()+' (mm). Âm = bào lố ra ngoài tấm';ends.appendChild(withUnit(i,'mm'));});
@@ -424,7 +428,7 @@ function renderMarks(){
  if(!target){m.appendChild(el('div','Chọn một tủ OneClick (hoặc tấm vẽ tay) để xem và sửa các rãnh, lỗ, biên dạng đã tạo.','muted'));return;}
  if(!marks.length){m.appendChild(el('div','Tủ này chưa có rãnh, lỗ hay biên dạng.','muted'));return;}
  const tw=el('div',undefined,'tablewrap');const tb=el('table',undefined,'marks');tw.appendChild(tb);
- const hr=el('tr');['Loại','Mẫu','Tấm','Cách cạnh','Cách cạnh 2','Rộng (0 = dao)','Sâu',''].forEach(h=>hr.appendChild(el('th',h)));tb.appendChild(hr);
+ const hr=el('tr');['Loại','Mẫu','Tấm','Cách cạnh','Cách cạnh 2','Rộng (0 = dao)','Sâu','Chừa đầu',''].forEach(h=>hr.appendChild(el('th',h)));tb.appendChild(hr);
  marks.forEach(g=>{const r=el('tr');const name=names[g.part];const td=x=>{const c=el('td');if(x)c.appendChild(typeof x==='string'?el('span',x):x);r.appendChild(c);return c;};
   td(MARK_LABEL[g.kind]||'Rãnh');
   td(g.name+(g.wire_of?' (theo rãnh LED '+g.wire_of+')':''));
@@ -435,6 +439,9 @@ function renderMarks(){
   const off2=td(simple||!g.edge2?null:markInput(g,'offset2','cách cạnh 2'+edge('edge2')));if(!simple&&g.edge2)off2.title='từ cạnh'+edge('edge2');
   td(simple||g.edge2?null:markInput(g,'width','rộng'));
   td(markInput(g,'depth','sâu'));
+  // Chừa đầu (grooves): where the groove starts and ends along the board.
+  const endLabel=k=>(ENDS.find(e=>e[0]===k)||[k,k])[1].toLowerCase();
+  if(g._ends){const pair=el('span',undefined,'endpair');g._ends.forEach(k=>pair.appendChild(markInput(g,k,'chừa đầu '+endLabel(k))));td(pair);}else td(null);
   const x=el('button','✕');x.title='Xóa';x.onclick=()=>{marks=marks.filter(v=>v!==g);call('save_marks',JSON.stringify(marks));};td(x);
   tb.appendChild(r);});
  m.appendChild(tw);
@@ -454,7 +461,7 @@ window.HPGroove={load(d){
  templates=d.templates;
  if(editing){const i=templates.findIndex(t=>t.id===editing.id);if(i>=0)templates[i]=editing;}
  // Lists sent once per opened box (later answers leave them out).
- cuts=d.cuts||cuts;holeCuts=d.hole_cuts||holeCuts;grooveDir=d.direction??null;marks=d.marks||[];names=d.part_names||{};target=d.target;
+ cuts=d.cuts||cuts;holeCuts=d.hole_cuts||holeCuts;grooveDir=d.direction??null;grooveDrag=!!d.drag;marks=d.marks||[];names=d.part_names||{};target=d.target;
  profileTypes=d.profile_types||profileTypes;elementTypes=d.element_types||elementTypes;samples=d.samples||samples;art=d.art||art;
  const kindBefore=kind;kind=d.kind||kind;
  const before=current;
@@ -465,7 +472,7 @@ window.HPGroove={load(d){
  // (its bound template, scroll, open cards); otherwise build it again.
  let rebuild=!(before===current&&kindBefore===kind&&!focusName);
  if(!rebuild&&!editing){const i=templates.findIndex(t=>t.id===current);if(i>=0&&shown&&keyOf(templates[i])===formKey)templates[i]=shown;else rebuild=true;}
- if(rebuild)render();else{renderTabs();renderList();renderMarks();const s=$('groove_dir');if(s&&document.activeElement!==s)s.value=grooveDir||'';}
+ if(rebuild)render();else{renderTabs();renderList();renderMarks();const s=$('groove_dir');if(s&&document.activeElement!==s)s.value=grooveDir||'';const h=$('groove_drag');if(h&&document.activeElement!==h)h.value=grooveDrag?'keo':'';}
  if(focusName){focusName=false;const n=$('tpl_name');if(n){n.focus();n.select();}}
  finish(d);},
  // Tests: the template the form is bound to.

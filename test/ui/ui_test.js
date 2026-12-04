@@ -147,6 +147,18 @@ test('Hướng rãnh: ô chọn và phím Tab', async ui => {
   assert.equal(await field(ui, 'Hướng khi vẽ').inputValue(), 'doc');
 });
 
+test('Cách vẽ: bấm 1 lần / kéo rãnh', async ui => {
+  assert.equal(await field(ui, 'Cách vẽ').inputValue(), '');
+  await field(ui, 'Cách vẽ').selectOption('keo'); await ui.idle();
+  assert.equal((await ui.store()).drag, true);
+  assert.match(await ui.page.textContent('#status'), /Kéo rãnh/);
+  // Other changes in the box keep it.
+  await typeIn(ui, field(ui, 'Độ sâu cắt'), '7');
+  assert.equal(await field(ui, 'Cách vẽ').inputValue(), 'keo');
+  await field(ui, 'Cách vẽ').selectOption(''); await ui.idle();
+  assert.equal((await ui.store()).drag, false);
+});
+
 test('Chừa đầu rãnh: mở ra, sửa, tóm tắt', async ui => {
   const box = ui.page.locator('#form details.sec');
   assert.equal(await box.evaluate(d => d.open), false);
@@ -179,12 +191,22 @@ test('Thêm, nhân bản, xóa mẫu', async ui => {
 
 test('Bảng rãnh trên tủ: sửa số, Enter sang ô kế, xóa', async ui => {
   const inputs = ui.page.locator('#marks input');
-  assert.equal(await inputs.count(), 3);
+  assert.equal(await inputs.count(), 5); // cách cạnh, rộng, sâu, chừa đầu trái / phải
   await typeIn(ui, inputs.nth(0), '40');
   assert.equal((await ui.store()).marks[0].offset, 40);
   assert.equal(await ui.page.evaluate(() => [...document.querySelectorAll('#marks input')].indexOf(document.activeElement)), 1, 'Enter sang ô Rộng');
   await ui.page.keyboard.type('8'); await ui.page.keyboard.press('Enter'); await ui.idle();
   assert.equal((await ui.store()).marks[0].width, 8);
+  // Chừa đầu (1.6.7): where the groove starts / ends along the board.
+  assert.match(await inputs.nth(3).getAttribute('title'), /chừa đầu trái/);
+  await typeIn(ui, inputs.nth(3), '100');
+  await typeIn(ui, inputs.nth(4), '50+50');
+  let m = (await ui.store()).marks[0];
+  assert.deepEqual([m.m_left, m.m_right, m.offset, m.width], [100, 100, 40, 8]);
+  assert.equal(m._ends, undefined, 'không lưu _ends vào rãnh');
+  assert.equal(await inputs.nth(3).inputValue(), '100');
+  await typeIn(ui, inputs.nth(3), '6000');
+  assert.equal((await ui.store()).marks[0].m_left, 100, 'số ngoài khoảng: không lưu');
   await ui.page.click('#marks button'); await ui.idle();
   assert.equal((await ui.store()).marks.length, 0);
   assert.match(await ui.page.textContent('#marks_title'), /\(0\)/);

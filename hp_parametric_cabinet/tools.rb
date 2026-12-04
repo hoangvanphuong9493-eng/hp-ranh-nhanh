@@ -7,7 +7,8 @@ module HP
     # coordinates), so moving the mouse never touches the model. A click (or a
     # distance + Enter) adds the mark; the tool stays active for the next one.
     class GrooveTool
-      HINT = 'Rãnh nhanh (tủ OneClick): rê lên mặt tấm, rãnh bám theo cạnh gần nhất. Hướng rãnh: Tab hoặc ← → (đổi Tự động / Ngang / Dọc), hoặc gõ n / d / t rồi Enter, hoặc chuột phải › Hướng rãnh. Gõ khoảng cách (mm) rồi Enter: khoảng cách được nhớ cho các rãnh sau; gõ 0 nếu muốn sát cạnh, gõ "c" để quay lại theo chuột. ↓/↑: chọn tấm phía sau/phía trước (xuyên qua cánh, khung).'.freeze
+      HINT = 'Rãnh nhanh (tủ OneClick): rê lên mặt tấm, rãnh bám theo cạnh gần nhất. Hướng rãnh: Tab hoặc ← → (đổi Tự động / Ngang / Dọc), hoặc gõ n / d / t rồi Enter, hoặc chuột phải › Hướng rãnh. Gõ khoảng cách (mm) rồi Enter: khoảng cách được nhớ cho các rãnh sau; gõ 0 nếu muốn sát cạnh, gõ "c" để quay lại theo chuột. ↓/↑: chọn tấm phía sau/phía trước (xuyên qua cánh, khung). Gõ k + Enter (hoặc chuột phải / hộp Cài đặt › Cách vẽ): kéo rãnh từ điểm đầu đến điểm cuối.'.freeze
+      DRAG_HINT = 'Kéo rãnh: bấm điểm đầu trên mặt tấm, rê theo chiều rãnh, bấm điểm cuối (hoặc nhấn giữ chuột, rê, thả). Đang rê: gõ chiều dài (mm) rồi Enter. Bấm lại đúng điểm đầu = rãnh hết chiều dài tấm. Tab / ← →: Ngang / Dọc. Esc: bỏ điểm đầu. Gõ k + Enter: về rãnh hết chiều dài (bấm 1 lần).'.freeze
       HOLE_HINT = 'Lỗ nhanh (tủ OneClick): bấm điểm 1 trên mặt tấm, rê đến điểm 2 rồi bấm: các lỗ chia đều từ điểm 1 đến điểm 2. Trong lúc rê: gõ số lỗ rồi Enter. Bấm 2 lần tại một chỗ = lỗ theo mẫu. Trước điểm 1: gõ "a;b" (cách cạnh 1; cạnh 2) để đặt chính xác. Esc: bỏ điểm 1. ↓/↑: chọn tấm phía sau/phía trước.'.freeze
       SHAPE_HINT = 'Rãnh tùy chỉnh (tủ OneClick): rê lên mặt tấm, bấm để đặt biên dạng tại điểm đó (bắt điểm đường gióng, cạnh…). Tab: xoay 90°. Gõ "a;b" (cách cạnh 1; cạnh 2) rồi Enter để đặt chính xác. ↓/↑: chọn tấm phía sau/phía trước.'.freeze
       DOOR_HINT = 'Cánh biên dạng: bấm vào mặt cánh (hoặc tấm) để áp dụng mẫu đang chọn; bấm cánh khác để áp tiếp. Mỗi mặt cánh một mẫu (áp mẫu mới thay mẫu cũ). ↓/↑: chọn tấm phía sau/phía trước.'.freeze
@@ -70,6 +71,30 @@ module HP
         @mouse && view ? onMouseMove(0, @mouse[0], @mouse[1], view) : (view && view.invalidate)
       end
 
+      # Cách vẽ (Rãnh nhanh): kéo rãnh từ điểm đầu đến điểm cuối, or (off,
+      # as before) one click = a groove along the whole board. Kept in the
+      # preferences like the direction.
+      def self.drag?
+        Sketchup.read_default(PREF, 'groove_drag') == true
+      end
+
+      def self.drag=(on)
+        Sketchup.write_default(PREF, 'groove_drag', on ? true : false)
+      end
+
+      def drag_mode?
+        @kind == 'groove' && self.class.drag?
+      end
+
+      def set_drag(on, view)
+        self.class.drag = on
+        @drag = nil
+        notice(on ? DRAG_HINT : 'Rãnh hết chiều dài tấm: bấm 1 lần. Gõ k + Enter để kéo rãnh từ điểm đầu đến điểm cuối.') if @kind == 'groove'
+        show_value
+        GrooveUI.refresh_soon
+        @mouse && view ? onMouseMove(0, @mouse[0], @mouse[1], view) : (view && view.invalidate)
+      end
+
       def step_direction(step, view)
         set_direction(DIRECTIONS[(DIRECTIONS.index(groove_direction) + step) % DIRECTIONS.size], view)
       end
@@ -81,6 +106,8 @@ module HP
           item = menu.add_item("Hướng rãnh: #{DIRECTION_NAMES[value]}") { set_direction(value, view) }
           menu.set_validation_proc(item) { groove_direction == value ? MF_CHECKED : MF_UNCHECKED } if menu.respond_to?(:set_validation_proc) && item
         end
+        item = menu.add_item('Kéo rãnh: điểm đầu → điểm cuối') { set_drag(!self.class.drag?, view) }
+        menu.set_validation_proc(item) { self.class.drag? ? MF_CHECKED : MF_UNCHECKED } if menu.respond_to?(:set_validation_proc) && item
         true
       end
 
@@ -89,6 +116,7 @@ module HP
       end
 
       def hint
+        return DRAG_HINT if drag_mode?
         { 'hole' => HOLE_HINT, 'shape' => SHAPE_HINT, 'door' => DOOR_HINT }.fetch(@kind, HINT)
       end
 
@@ -115,6 +143,7 @@ module HP
         @level = 0
         @hit = nil
         @start = nil
+        @drag = nil
         @count = nil
         @ip = Sketchup::InputPoint.new
         @ip_start = Sketchup::InputPoint.new
@@ -140,7 +169,9 @@ module HP
       def onUserText(text, view)
         text = text.to_s.strip
         return count_text(text, view) if @start
+        return drag_text(text, view) if @drag
         if @kind == 'groove'
+          return set_drag(!self.class.drag?, view) if %w[k keo kéo].include?(text.downcase)
           word = { 'n' => 'ngang', 'ngang' => 'ngang', 'd' => 'doc', 'doc' => 'doc', 'dọc' => 'doc', 't' => nil, 'td' => nil, 'tự động' => nil, 'tu dong' => nil, 'a' => nil }
           return set_direction(word[text.downcase], view) if word.key?(text.downcase)
         end
@@ -160,6 +191,7 @@ module HP
         show_value
         # Enter = create the mark on the board under the mouse, at this distance.
         return notice('Đã nhớ khoảng cách. Rê chuột lên mặt tấm rồi bấm để tạo.') unless @hit
+        return notice('Đã nhớ khoảng cách. Bấm điểm đầu rồi điểm cuối để kéo rãnh.') if drag_mode?
         @hit[:groove][:offset] = pointlike? ? (@value[0] || @hit[:groove][:offset]) : @value
         @hit[:groove][:offset2] = @value[1] || @hit[:groove][:offset2] if pointlike?
         commit(view)
@@ -175,7 +207,11 @@ module HP
 
       # Returns true for the keys used here, so SketchUp does not act on them too.
       def onKeyDown(key, _repeat, _flags, view)
-        if key == 27 && @start
+        if key == 27 && @drag
+          @drag = nil # Esc: drop point 1 of the groove, stay in the tool
+          show_value
+          @mouse ? onMouseMove(0, @mouse[0], @mouse[1], view) : view.invalidate
+        elsif key == 27 && @start
           @start = nil # Esc: drop point 1, stay in the tool
           @count = nil
           show_value
@@ -208,6 +244,10 @@ module HP
 
       def onCancel(_reason, view)
         @hit = nil
+        if @drag
+          @drag = nil # Esc (Windows sends it here) / undo: drop point 1 of the groove
+          show_value
+        end
         view.invalidate
       end
 
@@ -218,6 +258,10 @@ module HP
         if @start
           @ip.pick(view, x, y, @ip_start.valid? ? @ip_start : nil)
           return line_move(ray, view)
+        end
+        if @drag
+          @ip.pick(view, x, y, @ip_start.valid? ? @ip_start : nil)
+          return drag_move(ray, view)
         end
         @ip.pick(view, x, y)
         snap = snapped
@@ -244,6 +288,7 @@ module HP
       end
 
       def onLButtonDown(_flags, x, y, view)
+        return drag_click(x, y, view) if drag_mode?
         onMouseMove(0, x, y, view)
         if hole? && @start.nil? && line_count == 1
           return commit(view) # Số lượng 1: one click, one hole
@@ -263,6 +308,15 @@ module HP
           return onMouseMove(0, x, y, view)
         end
         commit(view)
+      end
+
+      # Kéo rãnh by holding the button: letting it go away from point 1 makes
+      # the groove (let go on point 1: click point 2 as usual).
+      def onLButtonUp(_flags, x, y, view)
+        return unless @drag && @drag[:press]
+        px, py = @drag[:press]
+        return if (x - px).abs + (y - py).abs < 8
+        drag_click(x, y, view)
       end
 
       def draw(view)
@@ -290,6 +344,11 @@ module HP
       private
 
       def show_value
+        if @drag
+          Sketchup.vcb_label = 'Dài rãnh (mm)'
+          Sketchup.vcb_value = @hit && @hit[:range] ? format('%g', (@hit[:range][2] - @hit[:range][1]).round(1)) : '' if Sketchup.respond_to?(:vcb_value=)
+          return
+        end
         if @start
           Sketchup.vcb_label = 'Số lỗ'
           Sketchup.vcb_value = line_count.to_s if Sketchup.respond_to?(:vcb_value=)
@@ -302,6 +361,7 @@ module HP
                end
         label = pointlike? ? 'Cách cạnh 1;2' : 'Cách cạnh'
         label = "#{label} · #{DIRECTION_NAMES[groove_direction].split(' ').first}" if groove_direction
+        label = "#{label} · Kéo" if drag_mode?
         Sketchup.vcb_label = @value ? "#{label} (nhớ)" : label
         Sketchup.vcb_value = text if Sketchup.respond_to?(:vcb_value=)
       end
@@ -334,6 +394,7 @@ module HP
         @panels.delete(frame.persistent_id)
         @hit = nil
         @start = nil
+        @drag = nil
         @count = nil
         show_value # the distance stays for the next mark
         GrooveUI.refresh
@@ -414,6 +475,13 @@ module HP
         place = { edge: g[:edge], offset: g[:offset], edge2: g[:edge2], offset2: g[:offset2] }
         place[:rotate] = @rotate
         list = hole? ? Marks.hole_row(template, hit[:part][:id], g[:side], place) : [Marks.from_template(template, 'g0', hit[:part][:id], g[:side], place)]
+        if hit[:range]
+          # Kéo rãnh: only from point 1 to point 2 (kept as its two "chừa đầu").
+          run, lo, hi = hit[:range]
+          low_key, high_key = Marks::END_KEYS[run]
+          list.first[low_key] = lo
+          list.first[high_key] = (hit[:part][:size][run] - hi).round(1)
+        end
         if @kind == 'groove' && template['wire']
           # Rãnh LED + đường soi dây at the point clicked along the groove.
           local = Marks.to_local(hit[:part], hit[:point])
@@ -452,6 +520,104 @@ module HP
         show_value
         return view.invalidate unless @hit
         @hit = line_hit(@hit[:end])
+        commit(view)
+      end
+
+      # Kéo rãnh: click 1 = point 1 (on the face under the mouse), click 2 —
+      # or letting the button go away from point 1 — = point 2, groove made.
+      def drag_click(x, y, view)
+        if @drag
+          @drag[:press] = nil
+          onMouseMove(0, x, y, view)
+          return commit(view)
+        end
+        onMouseMove(0, x, y, view)
+        return UI.beep unless @hit
+        part = @hit[:part]
+        local = Marks.to_local(part, @hit[:point])
+        thick = Marks.thickness_axis(part[:size])
+        local[thick] = @hit[:groove][:side] == 'high' ? part[:size][thick] : 0.0 # on the face clicked
+        @drag = { host: @hit[:host], part: part, side: @hit[:groove][:side], local: local, press: [x, y], snap: !snapped.nil? }
+        @ip_start.copy!(@ip) if @ip.valid? # inference from point 1 (axes, đường gióng)
+        onMouseMove(0, x, y, view)
+      end
+
+      # Kéo rãnh: point 2 on the plane of point 1's board face.
+      def drag_move(ray, view)
+        host = @drag[:host]
+        part = @drag[:part]
+        inverse = host[:world].inverse
+        origin = Marks.to_local(part, ray[0].transform(inverse).to_a.map { |v| v.to_f * 25.4 })
+        direction = Marks.vec_local(part, ray[1].transform(inverse).to_a.map(&:to_f))
+        thick = Marks.thickness_axis(part[:size])
+        start = @drag[:local]
+        snap = snapped && snapped.transform(inverse).to_a.map { |v| v.to_f * 25.4 }
+        on = snap_on(part, thick, start[thick], snap && Marks.to_local(part, snap), direction)
+        point = on
+        if point.nil? && direction[thick].abs > 1e-9
+          t = (start[thick] - origin[thick]) / direction[thick]
+          if t > 0
+            point = 3.times.map { |i| origin[i] + direction[i] * t }
+            3.times { |i| point[i] = point[i].clamp(0.0, part[:size][i]) unless i == thick }
+            point[thick] = start[thick]
+          end
+        end
+        @hit = point && drag_hit(point, !on.nil?)
+        show_value
+        view.tooltip = @hit ? [inference_tip, @hit[:label]].compact.join(' · ') : 'Rê trên mặt tấm của điểm đầu'
+        view.invalidate
+      rescue StandardError => error
+        @hit = nil
+        notice(error.message, true)
+      end
+
+      # The groove from point 1 to `point` (board coordinates): it runs the
+      # way the mouse went (or Tab Ngang / Dọc), from the edge nearer to
+      # point 1 (or at the distance typed). length: typed while dragging.
+      def drag_hit(point, on = false, length = nil)
+        part = @drag[:part]
+        size = part[:size]
+        thick = Marks.thickness_axis(size)
+        a = @drag[:local]
+        u, v = [0, 1, 2] - [thick]
+        d = 3.times.map { |i| point[i] - a[i] }
+        run = if groove_direction
+                ([0, 1, 2] - [thick, directed(part, a)[:edge][0]]).first
+              elsif [d[u].abs, d[v].abs].max < 1.0
+                ([0, 1, 2] - [thick, Marks.placement(part, a)[:edge][0]]).first
+              else
+                d[u].abs >= d[v].abs ? u : v
+              end
+        across = ([0, 1, 2] - [thick, run]).first
+        low = a[across]
+        high = size[across] - a[across]
+        first = @drag[:snap] ? ->(x) { x.round(1) } : ->(x) { x.round }
+        offset = @value || first.call([low, high].min.clamp(0, size[across]))
+        hit = { host: @drag[:host], part: part, side: @drag[:side], point: Marks.to_frame(part, a), end: point,
+                groove: { side: @drag[:side], edge: [across, high < low], offset: offset } }
+        b = length ? (a[run] + (d[run].negative? ? -length : length)).clamp(0.0, size[run]) : point[run]
+        a_end = first.call(a[run])
+        b_end = length || on ? b.round(1) : b.round
+        lo, hi = [a_end, b_end].minmax
+        where = "#{template['name']} · #{part[:name]}: cách cạnh #{EDGE_NAMES[hit[:groove][:edge]]} #{format('%g', offset)} mm"
+        if hi - lo < 1.0
+          # Point 2 on point 1: a groove along the whole board (as one click).
+          hit[:label] = "#{where} · bấm lại đúng điểm đầu = rãnh hết chiều dài tấm; rê ra để kéo rãnh"
+        else
+          hit[:range] = [run, lo, hi]
+          hit[:label] = "#{where} · kéo dài #{format('%g', (hi - lo).round(1))} mm (từ #{format('%g', lo)} đến #{format('%g', hi)}) — bấm điểm cuối, hoặc gõ chiều dài + Enter"
+        end
+        hit[:label] += " · #{DIRECTION_NAMES[groove_direction]} (Tab / ← →)" if groove_direction
+        hit[:preview] = preview(hit) + [[GREEN, 2, [], [Marks.to_frame(part, a), Marks.to_frame(part, point)]]]
+        hit
+      end
+
+      # While dragging: a length (mm) + Enter = the groove that long from
+      # point 1, the way the mouse went.
+      def drag_text(text, view)
+        length = (Float(text.sub(/\s*mm\z/i, '').tr(',', '.')) rescue nil)
+        return UI.beep unless length && length >= 1
+        @hit = drag_hit((@hit && @hit[:end]) || @drag[:local], true, length)
         commit(view)
       end
 

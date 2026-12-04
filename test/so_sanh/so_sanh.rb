@@ -8,6 +8,7 @@
 # 2. hop_cai_dat.js (cần Node + Playwright): bấm từng mẫu trong hộp, Lưu và
 #    Dùng mẫu này — so dữ liệu trang gửi về plugin và kho mẫu sau đó.
 # Chỉ in ra chỗ khác nhau; khác nhau mà không phải chỗ cố ý sửa là lỗi.
+# Dữ liệu bản mới cố ý thêm thì bỏ qua: HP_BO_QUA="shapes,drag,_ends" ruby …
 require 'json'
 require 'tmpdir'
 require 'fileutils'

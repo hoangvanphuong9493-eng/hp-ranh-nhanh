@@ -1,14 +1,25 @@
-# HP Rãnh Nhanh 1.6.6 (SketchUp 2021–2026)
+# HP Rãnh Nhanh 1.6.7 (SketchUp 2021–2026)
 
 Plugin chỉ còn **một chức năng: tạo rãnh nhanh trên tủ OneClick**. Các chức năng dựng khung tủ, chia đợt/vách, tạo cánh, xóa tấm, kho mẫu, bảng thuộc tính tủ HP đã bỏ.
 
 ## Cài đặt
-Window › Extension Manager › gỡ **HP Tủ Tham Số** (bản cũ) › Install Extension › chọn `HP_Ranh_Nhanh_1.6.6.rbz` › khởi động lại SketchUp. Thanh công cụ **HP Rãnh Nhanh** có 1 nút; menu Extensions › HP Rãnh Nhanh.
+Window › Extension Manager › gỡ **HP Tủ Tham Số** (bản cũ) › Install Extension › chọn `HP_Ranh_Nhanh_1.6.7.rbz` › khởi động lại SketchUp. Thanh công cụ **HP Rãnh Nhanh** có 1 nút; menu Extensions › HP Rãnh Nhanh.
 
 ## Lỗ nhanh (1.1.0)
 - Nút **HP: Lỗ nhanh** (biểu tượng lỗ tròn) → hộp Cài đặt mở thẻ **Lỗ nhanh**, giống OneClick *Lỗ tùy biến*: Tên, Số lượng, Khoảng cách tâm, Đường kính, Số dao, Độ sâu cắt, Số lần xuống dao, Kiểu đường cắt (Đường cắt trong / Phay hốc / Khoan). Mẫu có sẵn: D60.
 - Rê lên mặt tấm: tâm lỗ bám **2 cạnh gần nhất**. Bấm = tạo tại chuột; gõ `a;b` rồi Enter = cách cạnh 1 a mm, cạnh 2 b mm (được nhớ cho các lỗ sau, gõ `c` để quay lại theo chuột; gõ `a;` hay `;b` để chỉ cố định một cạnh). Số lượng > 1: các lỗ xếp hàng theo cạnh thứ hai, cách nhau Khoảng cách tâm.
 - Lỗ là đường tròn thật nằm trong tấm, layer riêng "HP + tên mẫu".
+
+## 1.6.7 — Kéo rãnh khi tạo; co kéo / dời rãnh bằng tay được giữ
+- **Kéo rãnh (Rãnh nhanh):** hộp Cài đặt › Rãnh › **Cách vẽ** › *Kéo: bấm điểm đầu → điểm cuối* (hoặc khi đang vẽ: gõ `k` + Enter, hay chuột phải › *Kéo rãnh*). Bấm điểm đầu trên mặt tấm, rê theo chiều rãnh, bấm điểm cuối — hoặc nhấn giữ chuột, rê rồi thả. Rãnh chỉ chạy từ điểm đầu đến điểm cuối (lưu thành hai "chừa đầu", nên đổi cỡ tủ vẫn đúng).
+  - Đang rê: gõ **chiều dài** (mm) rồi Enter = rãnh dài đúng số đó, theo hướng đang rê. Ô đo hiện "Dài rãnh".
+  - Cạnh tham chiếu: cạnh gần điểm đầu hơn (hoặc số đã gõ trước khi bấm, vd `50` + Enter). Tab / ← → (Ngang / Dọc) vẫn dùng được.
+  - Bấm lại đúng điểm đầu = rãnh hết chiều dài tấm như trước. Esc = bỏ điểm đầu.
+  - Tắt *Kéo rãnh* (mặc định) thì bấm 1 lần = rãnh hết chiều dài tấm, **y như bản trước**.
+- **Co kéo / dời rãnh bằng tay không còn bị trả về kích thước cũ:** Scale nhóm rãnh cho ngắn / dài, Move dọc theo tấm, mở nhóm kéo cạnh đầu rãnh, kéo rộng rãnh, xoay rãnh 90°, copy rãnh sang chỗ khác trên cùng tấm — plugin đo lại hình chữ nhật đang vẽ và ghi vào rãnh (chừa đầu, cách cạnh, rộng), sau đó đổi cỡ tủ vẫn giữ đúng. Trước đây chỉ có dời ngang (đổi cách cạnh) được giữ; kéo dài / dời dọc bị vẽ lại như cũ.
+  - Sửa méo (không còn là hình chữ nhật) thì rãnh vẽ lại như cũ.
+- **Bảng rãnh trên tủ** có thêm cột **Chừa đầu** (hai ô: đầu trái / phải, hoặc trước / sau…) để sửa chính xác điểm đầu, điểm cuối rãnh.
+- Phần vẽ rãnh bấm 1 lần, lỗ, cánh, dữ liệu mẫu và liên kết HP Gcode giữ nguyên.
 
 ## 1.6.6 — Hộp Cài đặt gọn và nhanh tay hơn
 - **Các ô xếp theo nhóm**, việc hay dùng ở trên: Rãnh (Rộng, Sâu, Hướng khi vẽ) · Dao (Tên dao, Đường kính, Kiểu cắt, Số lượt, Tính chi phí) · Chừa đầu rãnh (thu gọn khi đều 0, có dòng tóm tắt) · Soi dây (bật ngay ở tiêu đề, chỉ hiện ô khi bật). Lỗ nhanh: Lỗ / Dao. Ô số có đơn vị **mm**. Tên mẫu và Mặc định cùng một dòng. Rãnh nhanh / Lỗ nhanh vừa một màn hình, ít phải lăn chuột.

@@ -42,6 +42,16 @@ model.selection.add(frame)
 PC::GrooveUI.show('groove')
 dialog = PC::GrooveUI.instance_variable_get(:@dialog)
 STATIC = %w[cuts hole_cuts profile_types element_types samples art].freeze
+# HP_BO_QUA="shapes,drag,_ends": data a newer version adds on purpose (model
+# attributes, keys of the box's data, keys of the marks) — left out of both sides.
+SKIP = ENV.fetch('HP_BO_QUA', '').split(',').map(&:strip).reject(&:empty?)
+def skip_keys(o)
+  case o
+  when Hash then o.reject { |k, _| SKIP.include?(k.to_s) }.transform_values { |v| skip_keys(v) }
+  when Array then o.map { |v| skip_keys(v) }
+  else o
+  end
+end
 
 # Everything in the model: groups / faces / edges / layers / plugin data.
 def walk(ents, path, out)
@@ -51,7 +61,7 @@ def walk(ents, path, out)
       d = e.respond_to?(:definition) ? e.definition : nil
       kids = e.respond_to?(:entities) ? e.entities : d.entities
       name = "#{path}/#{e.name}"
-      attrs = (e.attribute_dictionaries || []).map { |dict| [dict.name, dict.to_a.sort_by { |k, _| k.to_s }] } rescue []
+      attrs = (e.attribute_dictionaries || []).map { |dict| [dict.name, dict.to_a.reject { |k, _| SKIP.include?(k.to_s) }.sort_by { |k, _| k.to_s }] } rescue []
       out << [name, e.layer && e.layer.name, e.hidden?, attrs.sort_by(&:first)]
       walk(kids, name, out)
     when Sketchup::Face
@@ -68,6 +78,7 @@ log = lambda do |label, before|
   loads = dialog.scripts[before..].select { |s| s.start_with?('window.HPGroove.load(') }
   last = loads.last && JSON.parse(loads.last[/\Awindow\.HPGroove\.load\((.*)\);\z/m, 1])
   last&.reject! { |k, _| STATIC.include?(k) }
+  last = skip_keys(last)
   steps << { 'step' => label, 'loads' => loads.size, 'last' => last, 'store' => PC::GrooveUI.store.all,
              'defaults' => %w[groove hole shape door].map { |k| Sketchup.read_default('HP_ParametricCabinet', "#{k}_template") } +
                            [PC::GrooveTool.direction],

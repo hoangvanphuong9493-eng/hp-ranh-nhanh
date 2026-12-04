@@ -83,8 +83,19 @@ module HP
 
       def target_marks(t)
         return [[], {}] unless t
+        boxes = OcMarks.panels(t[:frame])
+        sizes = boxes.to_h { |p| [p[:id], p[:size]] }
         list = t[:overlay] ? OcMarks.marks(t[:overlay]) : []
-        [list, OcMarks.panels(t[:frame]).to_h { |p| [p[:id], p[:name]] }]
+        list = list.map { |m| (ends = groove_ends(m, sizes[m['part']])) ? m.merge('_ends' => ends) : m }
+        [list, boxes.to_h { |p| [p[:id], p[:name]] }]
+      end
+
+      # A groove's two "chừa đầu" (the margins along the board) for the table;
+      # "_ends" is left out again when the list is saved (Marks.normalize).
+      def groove_ends(m, size)
+        return nil unless size && m.fetch('kind', 'groove') == 'groove' && !m['wire_of'] && m['edge'].is_a?(Array)
+        along = [0, 1, 2] - [Marks.thickness_axis(size), m['edge'][0]]
+        along.size == 1 ? Marks::END_KEYS[along.first] : nil
       end
 
       # Selection changes come in bursts: refresh the box once, a moment later.
@@ -101,7 +112,7 @@ module HP
         return unless @dialog && @dialog.visible?
         t = target
         marks, names = target_marks(t)
-        data = { templates: store.all, kind: kind, current: current['id'], direction: GrooveTool.direction,
+        data = { templates: store.all, kind: kind, current: current['id'], direction: GrooveTool.direction, drag: GrooveTool.drag?,
                  target: t && { kind: t[:kind], name: t[:name] }, marks: marks, part_names: names, message: message, ok: ok }
         # What never changes (cut types, sample outlines — about 50 KB) goes
         # once per opened box; every later refresh is a few KB.
@@ -217,6 +228,14 @@ module HP
             view = Sketchup.active_model.active_view
             tool = GrooveTool.active
             tool ? tool.set_direction(GrooveTool.direction, view) : view.invalidate
+          end
+        end
+        # Cách vẽ (Rãnh nhanh): kéo rãnh từ điểm đầu đến điểm cuối, or one click.
+        @dialog.add_action_callback('set_drag') do |_c, value|
+          on = value.to_s == 'keo'
+          guard(on ? 'Kéo rãnh: bấm điểm đầu rồi điểm cuối trên mặt tấm.' : 'Rãnh hết chiều dài tấm: bấm 1 lần.') do
+            tool = GrooveTool.active
+            tool ? tool.set_drag(on, Sketchup.active_model.active_view) : GrooveTool.drag = on
           end
         end
         @dialog.add_action_callback('save') { |_c, json| answer { save_template(JSON.parse(json)) } }
